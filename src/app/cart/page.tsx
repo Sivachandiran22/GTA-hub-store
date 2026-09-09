@@ -75,7 +75,12 @@ export default function CartPage() {
         {/* Cart items list (Left 2 cols) */}
         <div className="lg:col-span-2 space-y-4">
           {cart.map((item) => {
-            const price = item.product.salePrice !== null ? item.product.salePrice : item.product.price;
+            const isFreeItem = item.product.isFree || item.product.price === 0;
+            const price = isFreeItem
+              ? 0
+              : item.product.salePrice !== null
+              ? item.product.salePrice
+              : item.product.price;
             return (
               <div
                 key={item.product.id}
@@ -106,7 +111,13 @@ export default function CartPage() {
                 </div>
 
                 <div className="flex items-center space-x-4">
-                  <span className="text-xs font-bold text-white"><FormattedPrice price={price} /></span>
+                  <span className="text-xs font-bold text-white">
+                    {isFreeItem ? (
+                      <span className="text-brand-green uppercase font-black">Free</span>
+                    ) : (
+                      <FormattedPrice price={price} />
+                    )}
+                  </span>
                   <button
                     onClick={() => removeFromCart(item.product.id)}
                     className="text-gray-500 hover:text-brand-orange transition-colors p-1"

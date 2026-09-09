@@ -376,7 +376,11 @@ export default function CheckoutPage() {
               <div key={item.product.id} className="flex justify-between items-center text-xs">
                 <span className="text-gray-300 font-bold truncate max-w-[150px]">{item.product.title}</span>
                 <span className="text-white font-semibold">
-                  <FormattedPrice price={item.product.salePrice !== null ? item.product.salePrice : item.product.price} />
+                  {item.product.isFree || item.product.price === 0 ? (
+                    <span className="text-brand-green uppercase font-black">Free</span>
+                  ) : (
+                    <FormattedPrice price={item.product.salePrice !== null ? item.product.salePrice : item.product.price} />
+                  )}
                 </span>
               </div>
             ))}

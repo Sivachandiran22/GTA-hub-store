@@ -28,7 +28,8 @@ export async function POST(request: Request) {
 
     // Calculate subtotal
     const subtotal = products.reduce((sum, p) => {
-      const price = p.salePrice !== null ? p.salePrice : p.price;
+      const isFreeProduct = p.isFree || p.price === 0;
+      const price = isFreeProduct ? 0 : (p.salePrice !== null ? p.salePrice : p.price);
       return sum + price;
     }, 0);
 
@@ -44,8 +45,9 @@ export async function POST(request: Request) {
       }
     }
 
-    const taxAmount = (subtotal - discountAmount) * 0.08; // 8% sales tax
-    const totalAmount = subtotal - discountAmount + taxAmount;
+    const netBase = Math.max(0, subtotal - discountAmount);
+    const taxAmount = netBase > 0 ? netBase * 0.08 : 0; // 8% sales tax only for paid orders
+    const totalAmount = netBase + taxAmount;
 
     // Generate random order number
     const orderNumber = `GTA-${Math.floor(100000 + Math.random() * 900000)}-${Math.random()
@@ -53,7 +55,9 @@ export async function POST(request: Request) {
       .substring(2, 5)
       .toUpperCase()}`;
 
-    const isManual = paymentMethod === 'UPI' || paymentMethod === 'USDT';
+    const isFreeOrder = totalAmount <= 0.001;
+    const finalPaymentMethod = isFreeOrder ? 'FREE' : paymentMethod;
+    const isManual = !isFreeOrder && (paymentMethod === 'UPI' || paymentMethod === 'USDT');
     const initialStatus = isManual ? 'PENDING' : 'COMPLETED';
     const refId = isManual ? paymentIntentId : `ch_${Math.random().toString(36).substring(2, 10)}`;
 
@@ -68,23 +72,25 @@ export async function POST(request: Request) {
         data: {
           userId: authPayload.id,
           orderNumber,
-          totalAmount: subtotal,
+          totalAmount,
           discountAmount,
           taxAmount,
           netAmount: totalAmount,
           status: initialStatus,
-          paymentMethod: paymentMethod || 'STRIPE',
+          paymentMethod: finalPaymentMethod,
           paymentIntentId: refId,
         },
       });
 
       // 2. Create order items and increment product downloadsCount (only if instant completed)
       for (const p of products) {
+        const isFreeProduct = p.isFree || p.price === 0;
+        const itemPrice = isFreeProduct ? 0 : (p.salePrice !== null ? p.salePrice : p.price);
         await tx.orderItem.create({
           data: {
             orderId: newOrder.id,
             productId: p.id,
-            price: p.salePrice !== null ? p.salePrice : p.price,
+            price: itemPrice,
           },
         });
 

@@ -274,9 +274,9 @@ export default function AdminDashboard() {
     setFormTitle(p.title);
     setFormSlug(p.slug);
     setFormShortDesc(p.shortDescription || '');
-    setFormLongDesc(p.longDescription || '');
-    setFormPrice(p.price.toString());
-    setFormSalePrice(p.salePrice ? p.salePrice.toString() : '');
+    const isFree = p.isFree || p.price === 0;
+    setFormPrice(isFree ? '0.00' : p.price.toString());
+    setFormSalePrice(isFree ? '' : (p.salePrice ? p.salePrice.toString() : ''));
     setFormCategory(p.categoryId);
     setFormThumbnail(p.thumbnailUrl || '/images/products/vehicle-default.jpg');
     setFormVersion(p.version || '1.0.0');
@@ -284,7 +284,7 @@ export default function AdminDashboard() {
     setFormRequirements(p.requirements || '');
     setFormGuide(p.installationGuide || '');
     setFormIsFeatured(p.isFeatured || false);
-    setFormIsFree(p.isFree || false);
+    setFormIsFree(isFree);
     setFormGame(p.game || 'GTA5');
     setFormZip(p.zipUrl || '');
     setFormModel3dUrl(p.model3dUrl || '');
@@ -322,7 +322,11 @@ export default function AdminDashboard() {
   const handleCreateProductSubmit = async (e: React.FormEvent, makeVisible: boolean) => {
     e.preventDefault();
     const targetPrice = formIsFree ? 0 : parseFloat(formPrice);
-    if (formIsFree) setFormPrice('0.00');
+    const targetSalePrice = formIsFree ? null : (formSalePrice ? parseFloat(formSalePrice) : null);
+    if (formIsFree) {
+      setFormPrice('0.00');
+      setFormSalePrice('');
+    }
     setFormError('');
     setFormSuccess(false);
 
@@ -342,7 +346,7 @@ export default function AdminDashboard() {
           shortDescription: formShortDesc,
           longDescription: formLongDesc,
           price: targetPrice,
-          salePrice: formSalePrice ? parseFloat(formSalePrice) : null,
+          salePrice: targetSalePrice,
           model3dUrl: formModel3dUrl || null,
           categoryId: formCategory,
           thumbnailUrl: formThumbnail,
@@ -720,7 +724,13 @@ export default function AdminDashboard() {
         if (draft.guide) setFormGuide(draft.guide);
         if (draft.zip) setFormZip(draft.zip);
         if (draft.isFeatured !== undefined) setFormIsFeatured(draft.isFeatured);
-        if (draft.isFree !== undefined) setFormIsFree(draft.isFree);
+        if (draft.isFree !== undefined) {
+          setFormIsFree(draft.isFree);
+          if (draft.isFree) {
+            setFormPrice('0.00');
+            setFormSalePrice('');
+          }
+        }
         if (draft.game) setFormGame(draft.game);
         if (draft.model3dUrl) setFormModel3dUrl(draft.model3dUrl);
       }
@@ -1276,10 +1286,11 @@ export default function AdminDashboard() {
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="Leave blank if no discount"
-                      value={formSalePrice}
+                      disabled={formIsFree}
+                      placeholder={formIsFree ? 'Free Item (No Sale Price)' : 'Leave blank if no discount'}
+                      value={formIsFree ? '' : formSalePrice}
                       onChange={(e) => setFormSalePrice(e.target.value)}
-                      className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none"
+                      className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none disabled:opacity-50"
                     />
                   </div>
 
@@ -1329,7 +1340,14 @@ export default function AdminDashboard() {
                     <input
                       type="checkbox"
                       checked={formIsFree}
-                      onChange={(e) => setFormIsFree(e.target.checked)}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setFormIsFree(checked);
+                        if (checked) {
+                          setFormPrice('0.00');
+                          setFormSalePrice('');
+                        }
+                      }}
                       className="h-4 w-4 rounded border-white/10 bg-black checked:bg-brand-green text-brand-green focus:ring-0 focus:ring-offset-0"
                     />
                     <span className="text-[10px] font-bold uppercase tracking-wider text-gray-300">Free Download Item</span>

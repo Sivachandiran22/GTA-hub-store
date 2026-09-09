@@ -14,6 +14,7 @@ export interface Product {
   version?: string;
   game?: string;
   model3dUrl?: string | null;
+  isFree?: boolean;
 }
 
 interface CartItem {
@@ -55,7 +56,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const storedCart = localStorage.getItem('gta_hub_cart');
     if (storedCart) {
       try {
-        setCart(JSON.parse(storedCart));
+        const parsed = JSON.parse(storedCart);
+        const sanitized = Array.isArray(parsed)
+          ? parsed.map((item: any) => {
+              if (item?.product) {
+                const isFreeProduct = item.product.isFree || item.product.price === 0;
+                return {
+                  ...item,
+                  product: {
+                    ...item.product,
+                    price: isFreeProduct ? 0 : item.product.price,
+                    salePrice: isFreeProduct ? null : item.product.salePrice,
+                    isFree: isFreeProduct || false,
+                  },
+                };
+              }
+              return item;
+            })
+          : [];
+        setCart(sanitized);
       } catch (e) {
         console.error('Failed to parse cart data', e);
       }
@@ -91,7 +110,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = (product: Product) => {
     if (!isInCart(product.id)) {
-      setCart((prev) => [...prev, { product }]);
+      const isFreeProduct = product.isFree || product.price === 0;
+      const normalizedProduct: Product = {
+        ...product,
+        price: isFreeProduct ? 0 : product.price,
+        salePrice: isFreeProduct ? null : product.salePrice,
+        isFree: isFreeProduct || false,
+      };
+      setCart((prev) => [...prev, { product: normalizedProduct }]);
     }
   };
 
@@ -137,7 +163,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const cartCount = cart.length;
 
   const subtotal = cart.reduce((sum, item) => {
-    const price = item.product.salePrice !== null ? item.product.salePrice : item.product.price;
+    const isFreeItem = item.product.isFree || item.product.price === 0;
+    const price = isFreeItem
+      ? 0
+      : item.product.salePrice !== null && item.product.salePrice !== undefined
+      ? item.product.salePrice
+      : item.product.price;
     return sum + price;
   }, 0);
 

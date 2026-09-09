@@ -124,6 +124,16 @@ export async function PATCH(
     if (body.game !== undefined) data.game = body.game;
     if (body.zipUrl !== undefined) data.zipUrl = body.zipUrl;
 
+    const willBeFree = data.isFree !== undefined
+      ? data.isFree
+      : (data.price === 0 || product.isFree);
+
+    if (willBeFree) {
+      data.isFree = true;
+      data.price = 0;
+      data.salePrice = null;
+    }
+
     const updated = await prisma.product.update({
       where: { slug },
       data

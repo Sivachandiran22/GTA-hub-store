@@ -140,14 +140,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'A product with this URL slug already exists.' }, { status: 400 });
     }
 
+    const parsedPrice = parseFloat(price);
+    const itemIsFree = !!isFree || parsedPrice === 0;
+    const finalPrice = itemIsFree ? 0 : parsedPrice;
+    const finalSalePrice = itemIsFree ? null : (salePrice ? parseFloat(salePrice) : null);
+
     const product = await prisma.product.create({
       data: {
         title,
         slug,
         shortDescription,
         longDescription,
-        price: parseFloat(price),
-        salePrice: salePrice ? parseFloat(salePrice) : null,
+        price: finalPrice,
+        salePrice: finalSalePrice,
         model3dUrl: model3dUrl || null,
         categoryId,
         thumbnailUrl,
@@ -156,7 +161,7 @@ export async function POST(request: Request) {
         requirements,
         installationGuide,
         isFeatured: !!isFeatured,
-        isFree: !!isFree,
+        isFree: itemIsFree,
         isVisible: isVisible !== undefined ? !!isVisible : true,
         game: game || 'GTA5',
         zipUrl,
