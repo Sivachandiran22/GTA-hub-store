@@ -396,7 +396,7 @@ export default function AdminDashboard() {
           setCategories(catData.categories || []);
         }
         
-        const prodRes = await fetch('/api/products?showHidden=true');
+        const prodRes = await fetch('/api/products?showHidden=true', { headers: { Authorization: `Bearer ${token}` } });
         const prodData = await prodRes.json();
         if (prodRes.ok) {
           setManageProductsList(prodData.products || []);
@@ -429,7 +429,7 @@ export default function AdminDashboard() {
   const fetchManageProducts = async () => {
     setManageLoading(true);
     try {
-      const res = await fetch('/api/products?showHidden=true');
+      const res = await fetch('/api/products?showHidden=true', { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
       if (res.ok) {
         setManageProductsList(data.products || []);
@@ -775,7 +775,7 @@ export default function AdminDashboard() {
     if (formZip.startsWith('http://') || formZip.startsWith('https://')) {
       const fetchSize = async () => {
         try {
-          const res = await fetch(`/api/admin/fetch-size?url=${encodeURIComponent(formZip)}`);
+          const res = await fetch(`/api/admin/fetch-size?url=${encodeURIComponent(formZip)}`, { headers: { Authorization: `Bearer ${token}` } });
           const data = await res.json();
           if (res.ok) {
             if (data.size) {

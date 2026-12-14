@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import prisma from '@/lib/db';
+import { toPublicProduct } from '@/lib/public-product';
 import ProductCard from '@/components/product-card';
 import FeaturedSlider from '@/components/featured-slider';
 import FlashSaleTimer from '@/components/flash-sale-timer';
@@ -110,10 +111,10 @@ export default async function HomePage() {
     productsStats,
     uniqueBuyers,
     categories,
-    featuredProducts,
-    latestProducts,
-    saleProducts,
-    allProducts,
+    featuredRaw,
+    latestRaw,
+    saleRaw,
+    allRaw,
     reviews
   ] = await Promise.all([
     prisma.product.aggregate({
@@ -179,6 +180,12 @@ export default async function HomePage() {
       }
     })
   ]);
+
+  // Never send download locations to the browser.
+  const featuredProducts = featuredRaw.map(toPublicProduct);
+  const latestProducts = latestRaw.map(toPublicProduct);
+  const saleProducts = saleRaw.map(toPublicProduct);
+  const allProducts = allRaw.map(toPublicProduct);
 
   const totalDownloads = productsStats._sum.downloadsCount || 0;
   const totalProducts = productsStats._count.id || 0;

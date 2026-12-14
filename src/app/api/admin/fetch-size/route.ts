@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/jwt';
 
 export async function GET(request: Request) {
   try {
+    if (!(await requireAdmin(request))) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const url = searchParams.get('url');
     if (!url) {
@@ -9,6 +13,9 @@ export async function GET(request: Request) {
     }
 
     let targetUrl = url.trim();
+    if (!/^https?:\/\//.test(targetUrl)) {
+      return NextResponse.json({ error: "Only http(s) links are supported." }, { status: 400 });
+    }
     
     // Parse Google Drive links
     const driveId = extractDriveId(targetUrl);

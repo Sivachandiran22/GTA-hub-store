@@ -1,18 +1,11 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
+import { requireAdmin } from '@/lib/jwt';
 
 export async function GET(request: Request) {
   try {
-    const authHeader = request.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    }
-    const token = authHeader.split(' ')[1];
-    const JWT_SECRET = process.env.JWT_SECRET || 'gta-hub-store-premium-secret-key-322805b2';
-    const jwt = require('jsonwebtoken');
-    const authPayload = jwt.verify(token, JWT_SECRET);
-
-    if (!authPayload || authPayload.role !== 'ADMIN') {
+    const authPayload = await requireAdmin(request);
+    if (!authPayload) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
 

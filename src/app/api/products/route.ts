@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/jwt';
+import { toPublicProduct } from '@/lib/public-product';
 import prisma from '@/lib/db';
 
 export async function GET(request: Request) {
@@ -12,7 +14,9 @@ export async function GET(request: Request) {
     const type = searchParams.get('type') || 'all'; // 'all', 'free', 'paid'
     const game = searchParams.get('game');
     
-    const showHidden = searchParams.get('showHidden') === 'true';
+    // Hidden products and download locations are for admins only.
+    const isAdmin = (await requireAdmin(request)) !== null;
+    const showHidden = isAdmin && searchParams.get('showHidden') === 'true';
     
     // Build where clause
     const where: any = {};
@@ -92,7 +96,10 @@ export async function GET(request: Request) {
       }
     });
 
-    return NextResponse.json({ products, categories });
+    return NextResponse.json({
+      products: isAdmin ? products : products.map(toPublicProduct),
+      categories,
+    });
   } catch (err) {
     console.error('Products API error:', err);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
@@ -102,7 +109,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   // Admin create product
   try {
-    const authPayload = await getAuthUser(request);
+    const authPayload = await requireAdmin(request);
     if (!authPayload || authPayload.role !== 'ADMIN') {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
@@ -174,21 +181,5 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error('Create product API error:', err);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
-  }
-}
-
-// Helper inline to avoid imports loops
-function getAuthUser(request: Request) {
-  try {
-    const authHeader = request.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return null;
-    }
-    const token = authHeader.split(' ')[1];
-    const JWT_SECRET = process.env.JWT_SECRET || 'gta-hub-store-premium-secret-key-322805b2';
-    const jwt = require('jsonwebtoken');
-    return jwt.verify(token, JWT_SECRET);
-  } catch (err) {
-    return null;
   }
 }

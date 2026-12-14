@@ -1,5 +1,7 @@
+import { randomBytes } from 'crypto';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
+import { newDownloadToken } from '@/lib/tokens';
 import { getAuthUser } from '@/lib/jwt';
 import { sendOrderNotification } from '@/lib/notifications';
 
@@ -56,12 +58,21 @@ export async function POST(request: Request) {
       .toUpperCase()}`;
 
     const isFreeOrder = totalAmount <= 0.001;
-    const finalPaymentMethod = isFreeOrder ? 'FREE' : paymentMethod;
-    const isManual = !isFreeOrder && (paymentMethod === 'UPI' || paymentMethod === 'USDT');
-    const initialStatus = isManual ? 'PENDING' : 'COMPLETED';
-    const refId = isManual ? paymentIntentId : `ch_${Math.random().toString(36).substring(2, 10)}`;
 
-    if (isManual && (!paymentIntentId || !paymentIntentId.trim())) {
+    // Only free orders may complete instantly. Every paid order must use a
+    // supported manual method and waits for admin approval; any other method
+    // (e.g. a crafted "CARD" request) is rejected instead of being auto-completed.
+    const MANUAL_METHODS = ['UPI', 'USDT'];
+    if (!isFreeOrder && !MANUAL_METHODS.includes(paymentMethod)) {
+      return NextResponse.json({ message: 'Unsupported payment method.' }, { status: 400 });
+    }
+
+    const finalPaymentMethod = isFreeOrder ? 'FREE' : paymentMethod;
+    const isManual = !isFreeOrder;
+    const initialStatus = isManual ? 'PENDING' : 'COMPLETED';
+    const refId = isManual ? String(paymentIntentId ?? '').trim() : `free_${randomBytes(6).toString('hex')}`;
+
+    if (isManual && !refId) {
       return NextResponse.json({ message: 'Payment transaction reference (UTR/TxID) is required.' }, { status: 400 });
     }
 
@@ -109,7 +120,7 @@ export async function POST(request: Request) {
             data: {
               userId: authPayload.id,
               productId: p.id,
-              token: `dl_${Math.random().toString(36).substring(2, 15)}_${Math.random().toString(36).substring(2, 15)}`,
+              token: newDownloadToken(),
               expiresAt: expiry,
             },
           });

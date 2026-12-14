@@ -5,12 +5,12 @@ services:
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-gtahub}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gtahub_secure_pass_2026}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-gtahub}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gtahub} -d ${POSTGRES_DB:-gtahub}"]
       interval: 5s
@@ -29,13 +29,13 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://gtahub:gtahub_secure_pass_2026@postgres:5432/gtahub?schema=public}
-      DIRECT_URL: ${DIRECT_URL:-postgresql://gtahub:gtahub_secure_pass_2026@postgres:5432/gtahub?schema=public}
-      JWT_SECRET: ${JWT_SECRET:-gta-hub-store-premium-secret-key-322805b2}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      DIRECT_URL: ${DIRECT_URL:?Set DIRECT_URL in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       NEXT_PUBLIC_API_URL: /api
-      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-https://discord.com/api/webhooks/1528427655450333185/mX0PZjD1yMy0nU_lvxHyJVBBSYspWacardgHwyJglvKIvYTb9AFQDl4XvivSWDXTepJA}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-8441244415:AAE8QIPnmgCShOs_OBGf2V8JoENweIc1QH0}
-      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:--1003933623041,6186806738}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     volumes:
       - ./uploads:/app/public/uploads
       - ./private_uploads:/app/private_uploads
