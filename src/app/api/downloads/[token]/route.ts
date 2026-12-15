@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
+import { getR2Config, presignPrivateDownload, R2_PREFIX } from '@/lib/r2';
 
 function extractDriveId(url: string): string | null {
   const match = url.match(/[-\w]{25,}/);
@@ -42,6 +43,18 @@ export async function GET(
     });
 
     const zipUrl = downloadToken.product.zipUrl;
+
+    // Files in private R2 storage: hand out a link that works for 5 minutes only.
+    if (zipUrl.startsWith(R2_PREFIX)) {
+      const cfg = getR2Config();
+      if (!cfg) {
+        return new Response('Download storage is not configured. Please contact support.', { status: 503 });
+      }
+      const key = zipUrl.slice(R2_PREFIX.length);
+      const ext = key.match(/\.(zip|rar|7z)$/i)?.[0] ?? '.zip';
+      const signed = presignPrivateDownload(cfg, key, `${downloadToken.product.slug}${ext}`);
+      return NextResponse.redirect(signed);
+    }
 
     if (zipUrl.startsWith('http://') || zipUrl.startsWith('https://')) {
       let downloadUrl = zipUrl;

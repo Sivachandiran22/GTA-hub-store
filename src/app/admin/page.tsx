@@ -507,72 +507,100 @@ export default function AdminDashboard() {
     }
   };
 
+  const [migratingMedia, setMigratingMedia] = useState(false);
+  const handleMigrateMedia = async () => {
+    if (!window.confirm('Move all images stored inside the database to cloud storage? This is safe to run more than once.')) return;
+    setMigratingMedia(true);
+    try {
+      const res = await fetch('/api/admin/migrate-media', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Migration failed');
+      const m = data.moved;
+      alert(
+        `Moved: ${m.products} product thumbnails, ${m.gallery} gallery images, ${m.categories} category images, ${m.blogPosts} blog images.` +
+          (data.failed.length ? `\nFailed: ${data.failed.join(', ')}` : '')
+      );
+      fetchManageProducts();
+    } catch (err) {
+      alert(`Image move failed: ${(err as Error).message}`);
+    } finally {
+      setMigratingMedia(false);
+    }
+  };
+
+  // Uploads a file straight to R2 storage: ask our API for a signed URL, then PUT the file there.
+  const uploadToStorage = async (file: Blob, fileName: string, type: 'image' | 'zip') => {
+    const initRes = await fetch('/api/admin/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ type, fileName, contentType: file.type || 'application/octet-stream', size: file.size }),
+    });
+    const init = await initRes.json();
+    if (!initRes.ok) throw new Error(init.message || 'Could not start upload');
+
+    const putRes = await fetch(init.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    });
+    if (!putRes.ok) throw new Error(`Storage rejected the upload (${putRes.status})`);
+    return init as { value: string; size: string };
+  };
+
+  // Shrinks an image to at most 1200px wide and converts it to WebP before upload.
+  const compressImage = (file: File): Promise<Blob> =>
+    new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1200 / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { URL.revokeObjectURL(url); resolve(file); return; }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          URL.revokeObjectURL(url);
+          resolve(blob && blob.size < file.size ? blob : file);
+        }, 'image/webp', 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to read image file')); };
+      img.src = url;
+    });
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'thumbnail' | 'zip') => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
-    // Convert and compress thumbnail to Base64 client-side
     if (type === 'thumbnail') {
       setThumbnailUploading(true);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 800; // Resize width to maximum 800px
-          const scale = MAX_WIDTH / img.width;
-          canvas.width = MAX_WIDTH;
-          canvas.height = img.height * scale;
-
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            // Export as JPEG with 70% quality (greatly reduces size to ~50-80KB to prevent Payload Too Large errors)
-            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
-            setFormThumbnail(compressedBase64);
-          } else {
-            setFormThumbnail(event.target?.result as string);
-          }
-          setThumbnailUploading(false);
-        };
-        img.onerror = () => {
-          alert('Failed to process image file');
-          setThumbnailUploading(false);
-        };
-        img.src = event.target?.result as string;
-      };
-      reader.onerror = () => {
-        alert('Failed to read image file');
+      try {
+        const blob = await compressImage(file);
+        const name = blob === file ? file.name : file.name.replace(/\.[^.]+$/, '') + '.webp';
+        const result = await uploadToStorage(blob, name, 'image');
+        setFormThumbnail(result.value);
+      } catch (err) {
+        console.error('Image upload failed', err);
+        alert(`Image upload failed: ${(err as Error).message}`);
+      } finally {
         setThumbnailUploading(false);
-      };
-      reader.readAsDataURL(file);
+      }
       return;
     }
 
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('type', type);
-
     setZipUploading(true);
-
     try {
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
-        body: formData
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setFormZip(data.url);
-        setFormSize(data.size);
-      } else {
-        alert('Server file write is disabled in production (Vercel). Please host your mod ZIP on cloud storage (Google Drive, Discord, Dropbox, Supabase) and paste the URL directly into the field instead.');
-      }
+      const result = await uploadToStorage(file, file.name, 'zip');
+      setFormZip(result.value);
+      setFormSize(result.size);
     } catch (err) {
-      console.error('Failed to upload file', err);
-      alert('Local ZIP upload is only supported in local development. For production (Vercel), please host your mod ZIP file on a cloud storage provider (like Google Drive, Supabase, or Discord) and paste the download link directly into the input field.');
+      console.error('File upload failed', err);
+      alert(`File upload failed: ${(err as Error).message}`);
     } finally {
       setZipUploading(false);
     }
@@ -1424,7 +1452,7 @@ export default function AdminDashboard() {
                       <input
                         type="text"
                         required
-                        placeholder="private_uploads/..."
+                        placeholder="Upload a file, or paste a link"
                         value={formZip}
                         onChange={(e) => setFormZip(e.target.value)}
                         className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-[11px] text-white focus:border-brand-green focus:outline-none font-mono"
@@ -1433,7 +1461,7 @@ export default function AdminDashboard() {
                         {zipUploading ? '...' : 'Browse'}
                         <input
                           type="file"
-                          accept=".zip"
+                          accept=".zip,.rar,.7z"
                           disabled={zipUploading}
                           onChange={(e) => handleFileUpload(e, 'zip')}
                           className="hidden"
@@ -1501,12 +1529,22 @@ export default function AdminDashboard() {
                   <Package className="h-4 w-4 text-brand-green" />
                   <span>Manage Catalog Modifications</span>
                 </h2>
-                <button
-                  onClick={fetchManageProducts}
-                  className="rounded bg-white/5 border border-white/10 px-3 py-1.5 text-xs text-gray-400 hover:text-white transition-all uppercase font-bold"
-                >
-                  Refresh Catalog
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleMigrateMedia}
+                    disabled={migratingMedia}
+                    title="Moves images saved inside the database into cloud storage, so pages load faster"
+                    className="rounded bg-white/5 border border-white/10 px-3 py-1.5 text-xs text-gray-400 hover:text-white transition-all uppercase font-bold disabled:opacity-50"
+                  >
+                    {migratingMedia ? 'Moving images...' : 'Move Images to Storage'}
+                  </button>
+                  <button
+                    onClick={fetchManageProducts}
+                    className="rounded bg-white/5 border border-white/10 px-3 py-1.5 text-xs text-gray-400 hover:text-white transition-all uppercase font-bold"
+                  >
+                    Refresh Catalog
+                  </button>
+                </div>
               </div>
 
               {manageLoading ? (
