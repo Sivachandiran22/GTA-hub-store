@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { newDownloadToken } from '@/lib/tokens';
 import { getAuthUser } from '@/lib/jwt';
+import { BRAND } from '@/lib/brand';
 import { sendOrderNotification } from '@/lib/notifications';
 
 export async function POST(request: Request) {
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
     const totalAmount = netBase + taxAmount;
 
     // Generate random order number
-    const orderNumber = `GTA-${Math.floor(100000 + Math.random() * 900000)}-${Math.random()
+    const orderNumber = `${BRAND.orderPrefix}-${Math.floor(100000 + Math.random() * 900000)}-${Math.random()
       .toString(36)
       .substring(2, 5)
       .toUpperCase()}`;

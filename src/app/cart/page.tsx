@@ -181,7 +181,7 @@ export default function CartPage() {
               <form onSubmit={handleApplyCouponSubmit} className="flex relative">
                 <input
                   type="text"
-                  placeholder="Coupon code (e.g. GTA20)"
+                  placeholder="Coupon code (e.g. BUFFY20)"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-xs text-white focus:border-brand-green focus:outline-none uppercase"

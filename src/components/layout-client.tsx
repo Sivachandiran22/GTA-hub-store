@@ -5,9 +5,13 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { CartProvider, useCart } from '@/context/CartContext';
+import { CurrencyProvider, useCurrency } from '@/context/CurrencyContext';
+import { CURRENCIES } from '@/lib/currency';
 import CursorGlow from '@/components/visual/cursor-glow';
 import Particles from '@/components/visual/particles';
 import ChatWidget from '@/components/chat-widget';
+import BrandLogo from '@/components/brand-logo';
+import { BRAND } from '@/lib/brand';
 import { 
   ShoppingBag, 
   User, 
@@ -18,7 +22,6 @@ import {
   X, 
   ChevronDown, 
   Shield, 
-  Gamepad2, 
   Mail, 
   Send,
   MessageSquare,
@@ -33,6 +36,7 @@ function Navigation() {
   const searchParams = useSearchParams();
   const { user, logout, isAuthenticated, isAdmin } = useAuth();
   const { cartCount } = useCart();
+  const { currency, setCurrency } = useCurrency();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -48,13 +52,14 @@ function Navigation() {
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText('vasigaming2k23@gmail.com');
+    navigator.clipboard.writeText(BRAND.supportEmail);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
   };
 
   const isLinkActive = (href: string) => {
     if (href === '/') return pathname === '/';
+    if (href === '/shop') return pathname === '/shop' && !searchParams.get('game');
     if (href.includes('?')) {
       const [path, query] = href.split('?');
       const params = new URLSearchParams(query);
@@ -66,11 +71,11 @@ function Navigation() {
 
   const navLinks = [
     { name: 'Home', href: '/' },
-    { name: 'GTA 5', href: '/shop?game=GTA5' },
-    { name: 'GTA 6', href: '/shop?game=GTA6' },
-    { name: '3D Models', href: '/shop?game=3D_MODEL' },
-    { name: 'Custom Orders', href: '#custom-orders' },
-    { name: 'Blog', href: '/blog' },
+    { name: 'Shop', href: '/shop' },
+    { name: 'GTA V', href: '/shop?game=GTA5' },
+    { name: '3D Assets', href: '/shop?game=3D_MODEL' },
+    { name: 'Custom Orders', href: '/custom-orders' },
+    { name: 'Portfolio', href: '/portfolio' },
     { name: 'Support', href: '/contact' },
   ];
 
@@ -78,12 +83,8 @@ function Navigation() {
     <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-brand-bg/70 backdrop-blur-md transition-all duration-300">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="flex items-center space-x-2 group">
-          <Gamepad2 className="h-8 w-8 text-brand-green transition-transform duration-300 group-hover:rotate-12" />
-          <span className="font-display text-xl font-black tracking-wider uppercase">
-            GTA<span className="text-brand-green">HUB</span>
-            <span className="text-xs ml-1 px-1 bg-brand-orange text-white rounded font-sans tracking-normal lowercase font-normal">store</span>
-          </span>
+        <Link href="/" className="flex items-center group" aria-label={`${BRAND.name} home`}>
+          <BrandLogo />
         </Link>
 
         {/* Desktop Nav links */}
@@ -144,11 +145,24 @@ function Navigation() {
             )}
           </div>
 
+          {/* Currency picker */}
+          <select
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+            aria-label="Display currency"
+            title="Show prices in"
+            className="rounded bg-brand-card border border-white/10 px-1.5 py-1 text-[11px] font-bold text-gray-300 focus:border-brand-green focus:outline-none cursor-pointer"
+          >
+            {CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.code}</option>
+            ))}
+          </select>
+
           {/* Cart Icon */}
           <Link href="/cart" className="relative text-gray-400 hover:text-white transition-colors p-1" aria-label="Shopping Cart">
             <ShoppingBag className="h-5 w-5" />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand-orange text-[9px] font-bold text-white animate-bounce">
+              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand-orange text-[9px] font-bold text-black animate-bounce">
                 {cartCount}
               </span>
             )}
@@ -330,7 +344,7 @@ function Navigation() {
               <div className="flex items-center justify-between text-xs font-sans">
                 <span className="text-gray-400">Email Contact:</span>
                 <div className="flex items-center space-x-1.5">
-                  <span className="text-brand-green font-bold select-all font-mono">vasigaming2k23@gmail.com</span>
+                  <span className="text-brand-green font-bold select-all font-mono">{BRAND.supportEmail}</span>
                   <button 
                     onClick={handleCopyEmail}
                     className="p-1 text-gray-500 hover:text-white transition-colors rounded hover:bg-white/5 cursor-pointer"
@@ -347,7 +361,7 @@ function Navigation() {
 
             <div className="grid grid-cols-2 gap-3">
               <a
-                href="mailto:vasigaming2k23@gmail.com?subject=Custom%20Asset%20Inquiry"
+                href={`mailto:${BRAND.supportEmail}?subject=Custom%20Asset%20Inquiry`}
                 className="flex items-center justify-center space-x-2 rounded bg-brand-green py-2.5 text-xs font-black uppercase text-black tracking-wider hover:bg-opacity-90 transition-all font-display"
               >
                 <span>Send Email</span>
@@ -394,14 +408,11 @@ function Footer() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           {/* Logo & About */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center space-x-2">
-              <Gamepad2 className="h-7 w-7 text-brand-green" />
-              <span className="font-display text-lg font-black tracking-wider uppercase">
-                GTA<span className="text-brand-green">HUB</span>
-              </span>
+            <Link href="/" className="flex items-center group" aria-label={`${BRAND.name} home`}>
+              <BrandLogo size="sm" />
             </Link>
             <p className="text-xs text-gray-400 leading-relaxed">
-              Premium marketplace for GTA modifications, high fidelity character skins, customized props, FiveM scripts, and optimized inner maps. Elevate your server to AAA standard.
+              {BRAND.description}
             </p>
             {/* Social media connections */}
             <div className="flex space-x-3 pt-2">
@@ -414,7 +425,7 @@ function Footer() {
                 <MessageSquare className="h-4 w-4" />
               </a>
               <a
-                href="mailto:support@gtahub.store"
+                href={`mailto:${BRAND.supportEmail}`}
                 className="flex h-8 w-8 items-center justify-center rounded bg-brand-card border border-white/5 text-gray-400 hover:text-brand-green hover:border-brand-green transition-all"
               >
                 <Mail className="h-4 w-4" />
@@ -496,7 +507,7 @@ function Footer() {
 
         {/* Trademark Disclaimer */}
         <div className="mt-8 border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-gray-500">
-          <p>© {new Date().getFullYear()} GTA Hub Store. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
           <p className="mt-2 sm:mt-0 max-w-md text-center sm:text-right leading-relaxed">
             Disclaimer: We are not affiliated with, authorized, or endorsed by Rockstar Games, Take-Two Interactive, or FiveM. All assets are custom creations.
           </p>
@@ -524,6 +535,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
   return (
     <AuthProvider>
+     <CurrencyProvider>
       <CartProvider>
         {/* Theme FX */}
         <CursorGlow />
@@ -541,6 +553,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
           <Footer />
         </div>
       </CartProvider>
+     </CurrencyProvider>
     </AuthProvider>
   );
 }

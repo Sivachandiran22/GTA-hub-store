@@ -71,7 +71,7 @@ export default function BlogPage() {
                     (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop';
                   }}
                 />
-                <span className="absolute bottom-4 left-4 rounded bg-brand-orange px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider z-20">
+                <span className="absolute bottom-4 left-4 rounded bg-brand-orange px-2 py-0.5 text-[9px] font-bold text-black uppercase tracking-wider z-20">
                   {post.category}
                 </span>
               </div>

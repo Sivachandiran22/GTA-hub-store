@@ -6,26 +6,26 @@
   --font-sans: 'Inter', sans-serif;
   --font-display: 'Russo One', 'Outfit', sans-serif;
   
-  --color-brand-bg: #070709;
+  --color-brand-bg: #0b0a10;
   --color-brand-card: #0e0e12;
-  --color-brand-green: #00ff87;
-  --color-brand-green-glow: rgba(0, 255, 135, 0.15);
-  --color-brand-orange: #ff5f00;
-  --color-brand-orange-glow: rgba(255, 95, 0, 0.15);
+  --color-brand-green: #8b7bff;
+  --color-brand-green-glow: rgba(139, 123, 255, 0.15);
+  --color-brand-orange: #ffb020;
+  --color-brand-orange-glow: rgba(255, 176, 32, 0.15);
 }
 
 :root {
-  --background: #070709;
+  --background: #0b0a10;
   --foreground: #f3f4f6;
-  --primary: #00ff87;
-  --secondary: #ff5f00;
+  --primary: #8b7bff;
+  --secondary: #ffb020;
 }
 
 body {
   background-color: var(--background);
   background-image: 
-    radial-gradient(circle at 50% 0%, rgba(0, 255, 135, 0.06), transparent 50%),
-    radial-gradient(circle at 50% 100%, rgba(255, 95, 0, 0.03), transparent 50%);
+    radial-gradient(circle at 50% 0%, rgba(139, 123, 255, 0.06), transparent 50%),
+    radial-gradient(circle at 50% 100%, rgba(255, 176, 32, 0.03), transparent 50%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -44,7 +44,7 @@ body {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff5f00;
+  background: #ffb020;
 }
 
 /* Glassmorphism panel helper */
@@ -59,8 +59,8 @@ body {
   background: rgba(20, 20, 24, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 255, 135, 0.2);
-  box-shadow: 0 0 25px rgba(0, 255, 135, 0.05);
+  border: 1px solid rgba(139, 123, 255, 0.2);
+  box-shadow: 0 0 25px rgba(139, 123, 255, 0.05);
 }
 
 /* Background Animated Grid */
@@ -89,21 +89,21 @@ body {
 
 /* Custom glow utility */
 .neon-glow-green {
-  text-shadow: 0 0 10px rgba(0, 255, 135, 0.4), 0 0 20px rgba(0, 255, 135, 0.15);
+  text-shadow: 0 0 10px rgba(139, 123, 255, 0.4), 0 0 20px rgba(139, 123, 255, 0.15);
 }
 
 .neon-glow-orange {
-  text-shadow: 0 0 10px rgba(255, 95, 0, 0.4), 0 0 20px rgba(255, 95, 0, 0.15);
+  text-shadow: 0 0 10px rgba(255, 176, 32, 0.4), 0 0 20px rgba(255, 176, 32, 0.15);
 }
 
 .gradient-text-green {
-  background: linear-gradient(135deg, #00ff87 0%, #00b8ff 100%);
+  background: linear-gradient(135deg, #8b7bff 0%, #00b8ff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .gradient-text-orange {
-  background: linear-gradient(135deg, #ff5f00 0%, #ffc000 100%);
+  background: linear-gradient(135deg, #ffb020 0%, #ffc000 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -113,8 +113,8 @@ body {
 }
 
 .glow-hover:hover {
-  box-shadow: 0 0 15px rgba(0, 255, 135, 0.4);
-  border-color: #00ff87;
+  box-shadow: 0 0 15px rgba(139, 123, 255, 0.4);
+  border-color: #8b7bff;
   transform: translateY(-2px);
 }
 
@@ -134,8 +134,8 @@ body {
 .gta-hazard-green {
   background: repeating-linear-gradient(
     -45deg,
-    #00ff87,
-    #00ff87 10px,
+    #8b7bff,
+    #8b7bff 10px,
     #000000 10px,
     #000000 20px
   );
@@ -144,8 +144,8 @@ body {
 .gta-hazard-orange {
   background: repeating-linear-gradient(
     -45deg,
-    #ff5f00,
-    #ff5f00 10px,
+    #ffb020,
+    #ffb020 10px,
     #000000 10px,
     #000000 20px
   );
@@ -155,7 +155,7 @@ body {
 .gta-mission-passed {
   font-family: 'Russo One', sans-serif;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 8px rgba(0, 255, 135, 0.6), 0 0 20px rgba(0, 255, 135, 0.2);
+  text-shadow: 0 0 8px rgba(139, 123, 255, 0.6), 0 0 20px rgba(139, 123, 255, 0.2);
 }
 
 /* scanlines CRT gaming overlay */

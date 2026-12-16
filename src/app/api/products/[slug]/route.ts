@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/jwt';
 import { toPublicProduct } from '@/lib/public-product';
+import { ENGINE_IDS } from '@/lib/catalog';
 import prisma from '@/lib/db';
 
 export async function GET(
@@ -125,6 +126,7 @@ export async function PATCH(
     if (body.isFree !== undefined) data.isFree = !!body.isFree;
     if (body.isVisible !== undefined) data.isVisible = !!body.isVisible;
     if (body.game !== undefined) data.game = body.game;
+    if (Array.isArray(body.engines)) data.engines = body.engines.filter((v: unknown) => typeof v === 'string' && ENGINE_IDS.includes(v as string));
     if (body.zipUrl !== undefined) data.zipUrl = body.zipUrl;
 
     const willBeFree = data.isFree !== undefined

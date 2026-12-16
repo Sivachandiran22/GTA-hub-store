@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { BRAND } from '@/lib/brand';
+import { useCurrency } from '@/context/CurrencyContext';
 import { CreditCard, Tag, ShieldCheck, Gamepad2, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import FormattedPrice from '@/components/formatted-price';
@@ -13,6 +15,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { cart, coupon, clearCart, subtotal, discountAmount, taxAmount, total } = useCart();
   const { user, isAuthenticated, token, loading: authLoading } = useAuth();
+  const { formatIn } = useCurrency();
 
   // Form states
   const [fullName, setFullName] = useState('');
@@ -100,7 +103,7 @@ export default function CheckoutPage() {
           particleCount: 150,
           spread: 80,
           origin: { y: 0.6 },
-          colors: ['#00ff87', '#ff5f00', '#ffffff'],
+          colors: ['#8b7bff', '#ffb020', '#ffffff'],
         });
       } else {
         setError(data.message || 'Checkout failed. Please try again.');
@@ -125,7 +128,7 @@ export default function CheckoutPage() {
     const isPending = successDetails.status === 'PENDING';
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-8 relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(0,255,135,0.05),transparent)]" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(139,123,255,0.05),transparent)]" />
         
         <div className="rounded-2xl bg-brand-card/90 border border-brand-green/30 p-8 backdrop-blur-md space-y-6">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-green/10 text-brand-green">
@@ -194,7 +197,7 @@ export default function CheckoutPage() {
           <div className="pt-4 border-t border-white/5 grid grid-cols-2 gap-4">
             <Link
               href="/dashboard"
-              className="rounded bg-brand-orange py-3 text-xs font-black uppercase text-white tracking-wider hover:bg-opacity-95 transition-all flex items-center justify-center"
+              className="rounded bg-brand-orange py-3 text-xs font-black uppercase text-black tracking-wider hover:bg-opacity-95 transition-all flex items-center justify-center"
             >
               Account Dashboard
             </Link>
@@ -304,7 +307,8 @@ export default function CheckoutPage() {
                       </div>
                       <div className="space-y-2 text-xs">
                         <p className="font-bold text-white uppercase">Scan QR to pay via UPI</p>
-                        <p className="text-gray-400 font-mono">UPI ID: <span className="text-brand-green font-bold">vasigaming@upi</span></p>
+                        <p className="text-white">Amount to pay: <span className="text-brand-green font-black text-sm">{formatIn(total, "INR")}</span></p>
+                        <p className="text-gray-400 font-mono">UPI ID: <span className="text-brand-green font-bold">{BRAND.upiId}</span></p>
                         <p className="text-gray-400 font-mono">Name: <span className="text-white">SIVACHANDIRAN</span></p>
                         <p className="text-[10px] text-gray-500 leading-relaxed">Please open GPay, PhonePe, Paytm, or BHIM, scan the QR code (or enter the UPI ID), and transfer the exact due amount.</p>
                       </div>
@@ -339,6 +343,7 @@ export default function CheckoutPage() {
                       </div>
                       <div className="space-y-2 text-xs">
                         <p className="font-bold text-white uppercase">USDT wallet transfer (TRC-20)</p>
+                        <p className="text-white">Amount to send: <span className="text-brand-orange font-black text-sm">{total.toFixed(2)} USDT</span></p>
                         <p className="text-gray-400 font-mono text-[10px]">TRC20: <span className="text-brand-orange font-bold break-all">TBdhe3wiv1MrX3MFc1TouEcASzLzaRNzm6</span></p>
                         <p className="text-[10px] text-gray-500 leading-relaxed">Ensure you transfer via Tron Network (TRC20). Transfer the exact USD equivalent to avoid verification delays.</p>
                       </div>

@@ -8,6 +8,7 @@ import { useCart, Product } from '@/context/CartContext';
 
 import { useAuth } from '@/context/AuthContext';
 import FormattedPrice from '@/components/formatted-price';
+import { ASSET_SEGMENT, engineLabel, gameById } from '@/lib/catalog';
 import { 
   Star, 
   Download, 
@@ -360,18 +361,34 @@ export default function ProductDetailPage({
               <span>File Size:</span>
               <span className="text-white font-bold">{product.downloadSize}</span>
             </div>
-            <div className="flex justify-between">
-              <span>GTA Compatibility:</span>
-              <span className="text-white font-bold">{product.compatibilityGta}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>FiveM Server build:</span>
-              <span className="text-white font-bold">{product.compatibilityFivem}</span>
-            </div>
-            <div className="flex justify-between border-t border-white/5 pt-1.5 mt-1.5 text-[10px]">
-              <span>Platform:</span>
-              <span className="text-brand-green font-bold uppercase">FiveM & Single Player (SP)</span>
-            </div>
+            {gameById(product.game)?.gtaCompat ? (
+              <>
+                <div className="flex justify-between">
+                  <span>GTA Compatibility:</span>
+                  <span className="text-white font-bold">{product.compatibilityGta}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>FiveM Server build:</span>
+                  <span className="text-white font-bold">{product.compatibilityFivem}</span>
+                </div>
+                <div className="flex justify-between border-t border-white/5 pt-1.5 mt-1.5 text-[10px]">
+                  <span>Platform:</span>
+                  <span className="text-brand-green font-bold uppercase">FiveM & Single Player (SP)</span>
+                </div>
+              </>
+            ) : product.game === ASSET_SEGMENT ? (
+              <div className="flex justify-between border-t border-white/5 pt-1.5 mt-1.5 text-[10px]">
+                <span>Formats:</span>
+                <span className="text-brand-green font-bold uppercase text-right">
+                  {product.engines?.length ? product.engines.map(engineLabel).join(', ') : 'See description'}
+                </span>
+              </div>
+            ) : (
+              <div className="flex justify-between border-t border-white/5 pt-1.5 mt-1.5 text-[10px]">
+                <span>Game:</span>
+                <span className="text-brand-green font-bold uppercase">{gameById(product.game)?.label ?? 'Game mod'}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

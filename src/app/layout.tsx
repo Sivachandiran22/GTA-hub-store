@@ -3,15 +3,21 @@ import "./globals.css";
 import LayoutClient from "@/components/layout-client";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "GTA Hub Store - Premium GTA Mods & Marketplace",
-  description: "High-quality GTA Peds, Props, MLOs, Buildings, Vehicles, Scripts, and Custom Game Assets.",
+  metadataBase: new URL(BRAND.siteUrl),
+  title: {
+    default: `${BRAND.name} — ${BRAND.tagline}`,
+    template: `%s | ${BRAND.name}`,
+  },
+  description: BRAND.description,
   openGraph: {
-    title: "GTA Hub Store - Premium GTA Mods",
-    description: "Premium GTA digital marketplace with stunning visuals, optimized FiveM scripts, peds, maps, and buildings.",
+    title: `${BRAND.name} — ${BRAND.tagline}`,
+    description: BRAND.description,
+    siteName: BRAND.name,
     type: "website",
-  }
+  },
 };
 
 export default function RootLayout({

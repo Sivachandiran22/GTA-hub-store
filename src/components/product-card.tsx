@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useCart, Product } from '@/context/CartContext';
 import { Star, Download, ShoppingCart, Check, Heart, Eye } from 'lucide-react';
 import FormattedPrice from '@/components/formatted-price';
+import { ASSET_SEGMENT, engineLabel, gameById } from '@/lib/catalog';
 
 interface ProductCardProps {
   product: Product & {
@@ -41,7 +42,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             </span>
           )}
           {product.salePrice !== null && (
-            <span className="rounded bg-brand-orange px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider">
+            <span className="rounded bg-brand-orange px-2 py-0.5 text-[9px] font-bold text-black uppercase tracking-wider">
               Sale
             </span>
           )}
@@ -70,11 +71,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">
             {product.category?.name || 'Asset'}
           </span>
-          {product.game !== '3D_MODEL' && (
-            <span className="text-[8px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-brand-green font-bold uppercase tracking-wide">
-              FiveM / SP
-            </span>
-          )}
+          <span className="text-[8px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-brand-green font-bold uppercase tracking-wide">
+            {product.game === ASSET_SEGMENT && product.engines?.length
+              ? product.engines.slice(0, 2).map(engineLabel).join(' / ')
+              : gameById(product.game)?.badge ?? 'Mod'}
+          </span>
         </div>
         
         <Link href={`/product/${product.slug}`} className="mt-1">
