@@ -80,7 +80,7 @@ body {
   font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.04;
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 .t-h1 { font-size: clamp(38px, 4.4vw + 10px, 72px); letter-spacing: -0.035em; }
 .t-h2 { font-size: clamp(30px, 2.2vw + 18px, 48px); }

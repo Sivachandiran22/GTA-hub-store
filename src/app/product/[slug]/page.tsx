@@ -176,7 +176,7 @@ export default function ProductDetailPage({
         ? ([['Formats', product.engines?.length ? product.engines.map(engineLabel).join(', ') : 'See the description']] as Array<[string, string]>)
         : ([['Game', game?.label ?? 'Game mod']] as Array<[string, string]>)),
     ['Version', product.version ?? ''],
-    ['Made by', product.author],
+    ['Made by', /gta hub/i.test(product.author || '') ? BRAND_NAME : product.author],
   ].filter(([, v]) => !!v) as Array<[string, string]>;
 
   const tabs = [
@@ -380,7 +380,7 @@ export default function ProductDetailPage({
                     </span>
                     <span className="min-w-0">
                       <span className="block text-ink line-clamp-2 group-hover:underline underline-offset-4">{p.title}</span>
-                      <span className="mt-1 block text-[15px] text-muted">{p.isFree ? 'Free' : <FormattedPrice price={p.price} />}</span>
+                      <span className="mt-1 block text-[15px] text-muted">{p.isFree ? 'Free' : <FormattedPrice price={p.salePrice ?? p.price} />}</span>
                     </span>
                   </Link>
                 </li>

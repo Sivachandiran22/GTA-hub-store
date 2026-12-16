@@ -48,7 +48,7 @@ function Navigation() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-ground border-b border-line">
-      <div className="wrap grid h-[var(--nav)] grid-cols-[auto_1fr_auto] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="wrap grid h-[var(--nav)] grid-cols-[auto_1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label={`${BRAND.name} home`} className="justify-self-start">
           <BrandLogo />
         </Link>
@@ -59,7 +59,7 @@ function Navigation() {
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? 'page' : undefined}
-              className={`relative px-3 py-2 text-[15px] transition-colors ${
+              className={`relative whitespace-nowrap px-3 py-2 text-[15px] transition-colors ${
                 isActive(l.href) ? 'text-ink' : 'text-muted hover:text-ink'
               }`}
             >
@@ -78,7 +78,7 @@ function Navigation() {
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             aria-label="Show prices in"
-            className="hidden sm:block h-11 rounded-full bg-transparent px-3 text-[15px] text-muted hover:text-ink focus:text-ink cursor-pointer"
+            className="hidden xl:block h-11 rounded-full bg-transparent px-2 text-[15px] text-muted hover:text-ink focus:text-ink cursor-pointer"
           >
             {CURRENCIES.map((c) => (
               <option key={c.code} value={c.code} className="bg-surface text-ink">{c.code}</option>
@@ -106,7 +106,7 @@ function Navigation() {
               </Link>
             </>
           ) : (
-            <Link href="/login" className="hidden sm:inline-flex h-11 items-center px-3 text-[15px] text-muted hover:text-ink">
+            <Link href="/login" className="hidden sm:inline-flex h-11 items-center whitespace-nowrap px-3 text-[15px] text-muted hover:text-ink">
               Sign in
             </Link>
           )}
