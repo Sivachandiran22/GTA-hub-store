@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { BRAND } from '@/lib/brand';
 import { useCurrency } from '@/context/CurrencyContext';
-import { CreditCard, Tag, ShieldCheck, Gamepad2, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { CreditCard, ShieldCheck, ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import FormattedPrice from '@/components/formatted-price';
 
@@ -20,15 +20,18 @@ export default function CheckoutPage() {
   // Form states
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [country, setCountry] = useState('United States');
-  const [cardNumber, setCardNumber] = useState('4242 4242 4242 4242');
-  const [cardExpiry, setCardExpiry] = useState('12/28');
-  const [cardCvc, setCardCvc] = useState('123');
   
   const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [refNo, setRefNo] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  // Automatic payment providers that the server has keys for.
+  const [payConfig, setPayConfig] = useState<PayConfig | null>(null);
+  const paypalBoxRef = useRef<HTMLDivElement>(null);
+  // Latest values for the PayPal button callbacks (rendered once per selection).
+  const latest = useRef({ cart, coupon, token });
+  latest.current = { cart, coupon, token };
 
   // Success states
   const [orderSuccess, setOrderSuccess] = useState(false);
@@ -61,21 +64,155 @@ export default function CheckoutPage() {
     }
   }, [cart, orderSuccess, router]);
 
+  // Load which automatic providers are available and pre-select the best one.
+  useEffect(() => {
+    fetch('/api/payments/config')
+      .then((r) => r.json())
+      .then((cfg: PayConfig) => {
+        setPayConfig(cfg);
+        setPaymentMethod((m) => (m === 'UPI' ? (cfg.razorpay ? 'RAZORPAY' : cfg.paypal ? 'PAYPAL' : 'UPI') : m));
+      })
+      .catch(() => setPayConfig({ razorpay: null, paypal: null }));
+  }, []);
+
+  const defaultPaidMethod = payConfig?.razorpay ? 'RAZORPAY' : payConfig?.paypal ? 'PAYPAL' : 'UPI';
+
   // Auto-select FREE payment method for $0 transactions
   useEffect(() => {
     if (total === 0) {
       setPaymentMethod('FREE');
       setRefNo('');
     } else if (paymentMethod === 'FREE') {
-      setPaymentMethod('UPI');
+      setPaymentMethod(defaultPaidMethod);
     }
-  }, [total, paymentMethod]);
+  }, [total, paymentMethod, defaultPaidMethod]);
+
+  const showSuccess = useCallback(
+    (data: { orderNumber: string; netAmount: number; status: string; downloads: Array<{ title: string; token: string }> }) => {
+      setSuccessDetails(data);
+      setOrderSuccess(true);
+      clearCart();
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#8b7bff', '#ffb020', '#ffffff'] });
+    },
+    [clearCart]
+  );
+
+  const startPayment = async (provider: 'RAZORPAY' | 'PAYPAL') => {
+    const { cart: c, coupon: cp, token: t } = latest.current;
+    const res = await fetch('/api/payments/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+      body: JSON.stringify({ productIdList: c.map((i) => i.product.id), couponCode: cp?.code || null, provider }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Could not start the payment.');
+    return data;
+  };
+
+  const payWithRazorpay = async () => {
+    const ok = await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+    if (!ok || !window.Razorpay) throw new Error('Could not load Razorpay. Check your connection and try again.');
+    const created = await startPayment('RAZORPAY');
+
+    await new Promise<void>((resolve) => {
+      const rzp = new window.Razorpay!({
+        key: created.razorpay.keyId,
+        order_id: created.razorpay.orderId,
+        amount: created.razorpay.amount,
+        currency: created.razorpay.currency,
+        name: BRAND.name,
+        description: created.razorpay.description,
+        prefill: { name: fullName, email },
+        theme: { color: '#8b7bff' },
+        handler: async (resp: Record<string, string>) => {
+          try {
+            const res = await fetch('/api/payments/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ orderId: created.orderId, ...resp }),
+            });
+            const data = await res.json();
+            if (res.ok) showSuccess(data);
+            else setError(data.message || 'Payment could not be confirmed.');
+          } catch {
+            setError('Payment received but confirmation failed. It will appear in your dashboard shortly.');
+          }
+          resolve();
+        },
+        modal: { ondismiss: () => resolve() },
+      });
+      rzp.on('payment.failed', (resp: { error?: { description?: string } }) => {
+        setError(resp.error?.description || 'Payment failed. Please try again.');
+      });
+      rzp.open();
+    });
+  };
+
+  // Render the PayPal buttons whenever PayPal is selected.
+  useEffect(() => {
+    if (paymentMethod !== 'PAYPAL' || !payConfig?.paypal || total === 0) return;
+    let cancelled = false;
+    const box = paypalBoxRef.current;
+    const src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(payConfig.paypal.clientId)}&currency=USD&intent=capture`;
+    loadScript(src).then((ok) => {
+      if (cancelled || !box) return;
+      if (!ok || !window.paypal) {
+        setError('Could not load PayPal. Check your connection and try again.');
+        return;
+      }
+      box.innerHTML = '';
+      let ourOrderId = '';
+      window.paypal
+        .Buttons({
+          style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' },
+          createOrder: async () => {
+            setError('');
+            const created = await startPayment('PAYPAL');
+            ourOrderId = created.orderId;
+            return created.paypalOrderId;
+          },
+          onApprove: async () => {
+            setSubmitting(true);
+            try {
+              const res = await fetch('/api/payments/paypal/capture', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${latest.current.token}` },
+                body: JSON.stringify({ orderId: ourOrderId }),
+              });
+              const data = await res.json();
+              if (res.ok) showSuccess(data);
+              else setError(data.message || 'PayPal payment could not be confirmed.');
+            } finally {
+              setSubmitting(false);
+            }
+          },
+          onError: (err: unknown) => setError(err instanceof Error ? err.message : 'PayPal payment failed. Please try again.'),
+        })
+        .render(box);
+    });
+    return () => {
+      cancelled = true;
+      if (box) box.innerHTML = '';
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentMethod, payConfig, total === 0]);
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || paymentMethod === 'PAYPAL') return;
     setSubmitting(true);
     setError('');
+
+    if (paymentMethod === 'RAZORPAY') {
+      try {
+        await payWithRazorpay();
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
 
     try {
       const res = await fetch('/api/orders', {
@@ -94,17 +231,7 @@ export default function CheckoutPage() {
 
       const data = await res.json();
       if (res.ok && data.orderNumber) {
-        setSuccessDetails(data);
-        setOrderSuccess(true);
-        clearCart();
-        
-        // Trigger confetti burst
-        confetti({
-          particleCount: 150,
-          spread: 80,
-          origin: { y: 0.6 },
-          colors: ['#8b7bff', '#ffb020', '#ffffff'],
-        });
+        showSuccess(data);
       } else {
         setError(data.message || 'Checkout failed. Please try again.');
       }
@@ -232,7 +359,7 @@ export default function CheckoutPage() {
           <div className="rounded-lg bg-brand-card/75 border border-white/5 p-6 space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-wider text-white flex items-center space-x-2 border-b border-white/5 pb-3">
               <CreditCard className="h-4 w-4 text-brand-green" />
-              <span>Payment Details (Simulated Sandbox)</span>
+              <span>Payment</span>
             </h2>
 
             {/* Form details */}
@@ -275,8 +402,10 @@ export default function CheckoutPage() {
                   <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Select Payment Method</label>
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { id: 'UPI', name: 'UPI (India)' },
-                      { id: 'USDT', name: 'USDT / Binance (Intl)' },
+                      ...(payConfig?.razorpay ? [{ id: 'RAZORPAY', name: 'UPI / Cards / Netbanking', note: 'Instant · India' }] : []),
+                      ...(payConfig?.paypal ? [{ id: 'PAYPAL', name: 'PayPal / Card', note: 'Instant · Worldwide' }] : []),
+                      { id: 'UPI', name: 'UPI QR (manual)', note: 'Approved in 5–15 min' },
+                      { id: 'USDT', name: 'USDT / Binance', note: 'Approved in 5–15 min' },
                     ].map((method) => (
                       <button
                         key={method.id}
@@ -291,11 +420,39 @@ export default function CheckoutPage() {
                             : 'border-white/5 bg-black/30 text-gray-400 hover:border-white/10 hover:text-white'
                         }`}
                       >
-                        <span className="text-[10px] uppercase font-bold tracking-wider">{method.name}</span>
+                        <span className="block text-[10px] uppercase font-bold tracking-wider">{method.name}</span>
+                        <span className="block text-[9px] font-normal normal-case text-gray-500 mt-0.5">{method.note}</span>
                       </button>
                     ))}
                   </div>
                 </div>
+
+                {/* Automatic payments */}
+                {(paymentMethod === 'RAZORPAY' || paymentMethod === 'PAYPAL') && (
+                  <div className="pt-3 border-t border-white/5">
+                    <div className="flex items-start gap-3 rounded-lg bg-brand-green/5 border border-brand-green/10 p-4 text-xs">
+                      <Lock className="h-4 w-4 text-brand-green flex-shrink-0 mt-0.5" />
+                      <div className="space-y-1.5">
+                        {paymentMethod === 'RAZORPAY' ? (
+                          <>
+                            <p className="font-bold text-white uppercase">Pay securely with Razorpay</p>
+                            <p className="text-white">You pay: <span className="text-brand-green font-black text-sm">{formatIn(total, 'INR')}</span> <span className="text-gray-500">(charged in INR)</span></p>
+                            <p className="text-gray-400 leading-relaxed">UPI apps, debit/credit cards, netbanking and wallets. Downloads unlock the moment your payment goes through.</p>
+                            {payConfig?.razorpay?.testMode && <p className="text-[10px] font-bold uppercase text-brand-orange">Test mode: no real money is taken</p>}
+                          </>
+                        ) : (
+                          <>
+                            <p className="font-bold text-white uppercase">Pay securely with PayPal</p>
+                            <p className="text-white">You pay: <span className="text-brand-green font-black text-sm">${total.toFixed(2)} USD</span></p>
+                            <p className="text-gray-400 leading-relaxed">Use your PayPal balance or any debit/credit card, no account needed. Downloads unlock the moment your payment goes through.</p>
+                            {payConfig?.paypal?.testMode && <p className="text-[10px] font-bold uppercase text-brand-orange">Test mode (sandbox): no real money is taken</p>}
+                          </>
+                        )}
+                        <p className="text-[10px] text-gray-500">Card and bank details are entered on the provider&apos;s secure page; {BRAND.name} never sees them.</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* UPI QR Payment Detail Block */}
                 {paymentMethod === 'UPI' && (
@@ -415,22 +572,80 @@ export default function CheckoutPage() {
 
           {error && <p className="text-xs font-bold text-brand-orange">{error}</p>}
 
-          <button
-            onClick={handleCheckoutSubmit}
-            disabled={submitting}
-            className="w-full rounded bg-brand-green py-3.5 text-xs font-black uppercase text-black tracking-wider shadow-md hover:bg-opacity-90 disabled:opacity-50 transition-all flex items-center justify-center space-x-1.5"
-          >
-            {submitting ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"></span>
-            ) : (
-              <>
-                <ShieldCheck className="h-4 w-4" />
-                <span>{total === 0 ? 'Claim Free Downloads' : 'Authorize Payment'}</span>
-              </>
-            )}
-          </button>
+          {paymentMethod === 'PAYPAL' && total > 0 ? (
+            <div className={submitting ? 'pointer-events-none opacity-50' : ''}>
+              <div ref={paypalBoxRef} className="min-h-[50px] rounded bg-white/95 p-2" />
+            </div>
+          ) : (
+            <button
+              onClick={handleCheckoutSubmit}
+              disabled={submitting}
+              className="w-full rounded bg-brand-green py-3.5 text-xs font-black uppercase text-black tracking-wider shadow-md hover:bg-opacity-90 disabled:opacity-50 transition-all flex items-center justify-center space-x-1.5"
+            >
+              {submitting ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"></span>
+              ) : (
+                <>
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>
+                    {total === 0
+                      ? 'Claim Free Downloads'
+                      : paymentMethod === 'RAZORPAY'
+                      ? `Pay ${formatIn(total, 'INR')}`
+                      : 'Submit Payment Reference'}
+                  </span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
+}
+
+interface PayConfig {
+  razorpay: { keyId: string; testMode: boolean } | null;
+  paypal: { clientId: string; testMode: boolean } | null;
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (event: string, cb: (resp: { error?: { description?: string } }) => void) => void;
+}
+
+interface PaypalButtons {
+  render: (el: HTMLElement) => Promise<void>;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+    paypal?: { Buttons: (options: Record<string, unknown>) => PaypalButtons };
+  }
+}
+
+/** Loads a third-party script once; resolves false if it fails. */
+function loadScript(src: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
+    if (existing) {
+      if (existing.dataset.loaded === '1') return resolve(true);
+      existing.addEventListener('load', () => resolve(true));
+      existing.addEventListener('error', () => resolve(false));
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => {
+      s.dataset.loaded = '1';
+      resolve(true);
+    };
+    s.onerror = () => {
+      s.remove();
+      resolve(false);
+    };
+    document.body.appendChild(s);
+  });
 }

@@ -19,6 +19,7 @@ export async function GET(request: Request) {
 
     // Fetch recent 5 completed orders
     const recentOrders = await prisma.order.findMany({
+      where: { status: { not: 'AWAITING_PAYMENT' } },
       orderBy: { createdAt: 'desc' },
       take: 5,
       include: {

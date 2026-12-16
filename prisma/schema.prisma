@@ -99,12 +99,17 @@ model Order {
   discountAmount  Float       @default(0)
   taxAmount       Float       @default(0)
   netAmount       Float
-  status          String      @default("PENDING") // "PENDING", "COMPLETED", "FAILED"
-  paymentMethod   String      @default("STRIPE") // "STRIPE", "PAYPAL", "RAZORPAY", "FREE"
-  paymentIntentId String?
+  status          String      @default("PENDING") // AWAITING_PAYMENT (automatic, unpaid), PENDING (manual, needs approval), COMPLETED, CANCELLED
+  paymentMethod   String      @default("STRIPE") // "RAZORPAY", "PAYPAL", "UPI", "USDT", "FREE"
+  paymentIntentId String? // provider order id (Razorpay/PayPal) or manual UTR/TxID
+  paymentRef      String? // provider payment / capture id
+  paidAmount      Float? // amount actually charged, in paidCurrency
+  paidCurrency    String?
   createdAt       DateTime    @default(now())
   rejectionReason String?
   orderItems      OrderItem[]
+
+  @@index([paymentIntentId])
 }
 
 model OrderItem {
