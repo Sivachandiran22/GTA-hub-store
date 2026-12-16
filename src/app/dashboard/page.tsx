@@ -337,11 +337,11 @@ export default function UserDashboard() {
                     <p>Gateway: <strong className="text-white uppercase">{o.paymentMethod}</strong></p>
                     <div className="flex items-center space-x-2">
                       {o.paymentIntentId ? (
-                        <p>Reference UTR: <strong className="font-mono text-brand-orange select-all">{o.paymentIntentId}</strong></p>
+                        <p>{['UPI', 'USDT'].includes(o.paymentMethod) ? 'Reference UTR' : 'Payment ref'}: <strong className="font-mono text-brand-orange select-all">{o.paymentIntentId}</strong></p>
                       ) : (
                         <p className="text-brand-orange italic font-semibold">UTR ID Missing</p>
                       )}
-                      {o.status !== 'COMPLETED' && (
+                      {o.status !== 'COMPLETED' && ['UPI', 'USDT'].includes(o.paymentMethod) && (
                         <button
                           onClick={() => {
                             setEditingOrderId(o.id);

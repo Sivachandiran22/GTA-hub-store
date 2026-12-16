@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     });
 
     const orders = await prisma.order.findMany({
-      where: { userId },
+      where: { userId, status: { not: 'AWAITING_PAYMENT' } },
       orderBy: { createdAt: 'desc' }
     });
 
