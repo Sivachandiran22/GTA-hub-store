@@ -17,6 +17,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (fullName: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: (credential: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   isAuthenticated: boolean;
   isAdmin: boolean;
@@ -137,6 +138,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loginWithGoogle = async (credential: string) => {
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential }),
+      });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        localStorage.setItem('gta_hub_token', data.token);
+        setUser(data.user);
+        setToken(data.token);
+        return { success: true };
+      }
+      return { success: false, error: data.message || 'Google sign-in failed' };
+    } catch {
+      return { success: false, error: 'Network error occurred' };
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('gta_hub_token');
     setUser(null);
@@ -155,6 +176,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         login,
         register,
+        loginWithGoogle,
         logout,
         isAuthenticated,
         isAdmin,
