@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
+import { BRAND } from '@/lib/brand';
 import prisma from '@/lib/db';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gtahub.store';
+  const baseUrl = BRAND.siteUrl;
 
   // Base static page URLs
   const routes = [
@@ -10,7 +11,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/shop',
     '/blog',
     '/contact',
-    '/support',
+    '/custom-orders',
+    '/portfolio',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),

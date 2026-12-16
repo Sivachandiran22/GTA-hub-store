@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import BrandLogo from '@/components/brand-logo';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Gamepad2, Mail, Lock, User, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -42,10 +43,7 @@ export default function RegisterPage() {
         {/* Header title */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center space-x-2">
-            <Gamepad2 className="h-8 w-8 text-brand-green" />
-            <span className="font-display text-xl font-black uppercase text-white tracking-wider">
-              GTA<span className="text-brand-green">HUB</span>
-            </span>
+            <BrandLogo />
           </Link>
           <h2 className="font-display text-lg font-bold text-white uppercase tracking-wide">
             Enlist New Operator

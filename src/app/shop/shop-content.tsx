@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ProductCard from '@/components/product-card';
+import { GAMES, ENGINES, ASSET_SEGMENT, gameById } from '@/lib/catalog';
 import { Search, SlidersHorizontal, Check, RefreshCw, X, Sparkles } from 'lucide-react';
 
 interface CategoryWithCount {
@@ -38,7 +39,9 @@ export default function ShopContent() {
   const activeSort = searchParams.get('sort') || 'newest';
   const activeMinPrice = searchParams.get('minPrice') || '';
   const activeMaxPrice = searchParams.get('maxPrice') || '';
-  const activeGame = searchParams.get('game') || 'GTA5';
+  const activeGame = searchParams.get('game') || 'all';
+  const activeEngine = searchParams.get('engine') || '';
+  const activeGameInfo = gameById(activeGame);
 
   // Local component state
   const [products, setProducts] = useState<ProductType[]>([]);
@@ -64,6 +67,7 @@ export default function ShopContent() {
       try {
         const queryParts = [];
         if (activeGame && activeGame !== 'all') queryParts.push(`game=${activeGame}`);
+        if (activeEngine) queryParts.push(`engine=${activeEngine}`);
         if (activeCategory && activeCategory !== 'all') queryParts.push(`category=${activeCategory}`);
         if (activeSearch) queryParts.push(`search=${encodeURIComponent(activeSearch)}`);
         if (activeType && activeType !== 'all') queryParts.push(`type=${activeType}`);
@@ -87,7 +91,7 @@ export default function ShopContent() {
     };
 
     fetchCatalog();
-  }, [activeCategory, activeSearch, activeType, activeSort, activeMinPrice, activeMaxPrice, activeGame]);
+  }, [activeCategory, activeSearch, activeType, activeSort, activeMinPrice, activeMaxPrice, activeGame, activeEngine]);
 
   const updateQueries = (newParams: Record<string, string | null>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -152,14 +156,13 @@ export default function ShopContent() {
       </div>
 
       {/* Game Tabs */}
-      <div className="flex border-b border-white/5 mb-8 text-xs font-bold uppercase tracking-wider gap-6">
+      <div className="flex border-b border-white/5 mb-8 text-xs font-bold uppercase tracking-wider gap-6 overflow-x-auto whitespace-nowrap">
         {[
-          { id: 'GTA5', label: 'GTA V Mods', href: '/shop?game=GTA5' },
-          { id: 'GTA6', label: 'GTA VI Mods', href: '/shop?game=GTA6' },
-          { id: '3D_MODEL', label: '3D Models', href: '/shop?game=3D_MODEL' }
+          { id: 'all', label: 'All', href: '/shop', comingSoon: false },
+          ...GAMES.map((g) => ({ id: g.id, label: g.label, href: `/shop?game=${g.id}`, comingSoon: !!g.comingSoon })),
         ].map((tab) => {
           const isActive = activeGame === tab.id;
-          const isComingSoon = tab.id === 'GTA6';
+          const isComingSoon = tab.comingSoon;
           return (
             <Link
               key={tab.id}
@@ -213,8 +216,30 @@ export default function ShopContent() {
             <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
           </form>
 
+          {/* Engine Filter (3D assets only) */}
+          {activeGame === ASSET_SEGMENT && (
+            <div className="rounded-lg bg-brand-card/30 border border-white/5 p-4 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white">Engine / Format</h3>
+              <div className="flex flex-col space-y-1.5 text-xs">
+                {[{ id: '', label: 'All formats' }, ...ENGINES].map((eng) => (
+                  <button
+                    key={eng.id || 'all'}
+                    onClick={() => updateQueries({ engine: eng.id || null })}
+                    className={`text-left px-2 py-1.5 rounded transition-all ${
+                      activeEngine === eng.id
+                        ? 'bg-brand-green/10 text-brand-green font-bold border-l-2 border-brand-green'
+                        : 'text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    {eng.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Category Filter */}
-          {activeGame !== '3D_MODEL' && (
+          {activeGame !== ASSET_SEGMENT && (
             <div className="rounded-lg bg-brand-card/30 border border-white/5 p-4 space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-white">Categories</h3>
               <div className="flex flex-col space-y-1.5 text-xs">
@@ -293,7 +318,7 @@ export default function ShopContent() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded bg-brand-orange py-2 text-xs font-bold uppercase text-white hover:bg-opacity-90 transition-all flex items-center justify-center space-x-1"
+                className="w-full rounded bg-brand-orange py-2 text-xs font-bold uppercase text-black hover:bg-opacity-90 transition-all flex items-center justify-center space-x-1"
               >
                 <span>Apply Range</span>
               </button>
@@ -303,15 +328,15 @@ export default function ShopContent() {
 
         {/* Catalog Grid */}
         <div className="lg:col-span-3">
-          {activeGame === 'GTA6' ? (
+          {activeGameInfo?.comingSoon && products.length === 0 && !loading ? (
             <div className="rounded-lg border border-dashed border-brand-orange/20 py-24 text-center bg-brand-card/40 backdrop-blur-sm">
               <Sparkles className="mx-auto h-12 w-12 text-brand-orange mb-4 animate-pulse" />
-              <h2 className="font-display text-lg font-black uppercase text-white tracking-widest">GTA VI Mods Catalog</h2>
+              <h2 className="font-display text-lg font-black uppercase text-white tracking-widest">{activeGameInfo?.label} Mods</h2>
               <span className="mt-2 inline-block rounded bg-brand-orange/15 border border-brand-orange/30 px-3 py-1 text-[10px] font-bold text-brand-orange uppercase tracking-wider animate-bounce">
-                Coming Soon (Fall 2026)
+                Coming Soon
               </span>
               <p className="text-xs text-gray-500 mt-3 max-w-sm mx-auto leading-relaxed">
-                Our development team is currently prepping high-fidelity vehicle shells, custom peds, and script packages compiled for the next chapter of Los Santos. Stay tuned!
+                We are preparing vehicles, characters and script packs for this game. Stay tuned, or request a custom build!
               </p>
             </div>
           ) : loading ? (

@@ -38,7 +38,7 @@ export default function CursorGlow() {
         className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-500"
         style={{
           opacity: visible ? 1 : 0,
-          background: `radial-gradient(500px at ${position.x}px ${position.y}px, rgba(0, 255, 135, 0.04) 0%, rgba(255, 95, 0, 0.01) 50%, transparent 100%)`,
+          background: `radial-gradient(500px at ${position.x}px ${position.y}px, rgba(139, 123, 255, 0.04) 0%, rgba(255, 176, 32, 0.01) 50%, transparent 100%)`,
         }}
       />
       {/* Tiny cursor follow light */}

@@ -24,6 +24,7 @@ model User {
   downloadTokens    DownloadToken[]
   supportTickets    SupportTicket[]
   chatMessages      ChatMessage[]
+  customOrders      CustomOrder[]
 }
 
 model Category {
@@ -53,7 +54,7 @@ model Product {
   installationGuide  String?
   compatibilityGta   String           @default("v1.0.2802")
   compatibilityFivem String           @default("Build 2699")
-  author             String           @default("GTA Hub Team")
+  author             String           @default("Buffy Mods Team")
   rating             Float            @default(5.0)
   downloadsCount     Int              @default(0)
   isFeatured         Boolean          @default(false)
@@ -64,6 +65,7 @@ model Product {
   seoKeywords        String?
   zipUrl             String
   game               String           @default("GTA5")
+  engines            String[]         @default([])
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
   gallery            ProductGallery[]
@@ -145,7 +147,7 @@ model BlogPost {
   title       String
   slug        String    @unique
   content     String
-  author      String    @default("GTA Hub Admin")
+  author      String    @default("Buffy Mods")
   category    String    @default("News") // "Tutorials", "Guides", "Updates", "Announcements"
   status      String    @default("PUBLISHED") // "DRAFT", "PUBLISHED"
   imageUrl    String?
@@ -186,4 +188,39 @@ model VisitorLog {
   path      String
   userAgent String?
   createdAt DateTime @default(now())
+}
+
+model CustomOrder {
+  id            String    @id @default(uuid())
+  requestNumber String    @unique
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  title         String
+  game          String    @default("GTA5") // a catalog segment id, see src/lib/catalog.ts
+  assetType     String // e.g. "Vehicle", "Ped / Character", "Map / MLO"
+  description   String
+  referenceLinks String?
+  budgetUsd     Float?
+  deadline      DateTime?
+  // NEW -> QUOTED -> ACCEPTED -> IN_PROGRESS -> DELIVERED, or DECLINED / CANCELLED
+  status        String    @default("NEW")
+  quoteUsd      Float?
+  adminNote     String?
+  deliveryNote  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model PortfolioItem {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  imageUrl    String
+  videoUrl    String?
+  game        String   @default("GTA5")
+  clientName  String?
+  testimonial String?
+  sortOrder   Int      @default(0)
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
 }

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { BRAND } from '@/lib/brand';
 import { Mail, MessageSquare, Send, HelpCircle, CheckCircle2, ShieldAlert } from 'lucide-react';
 
 export default function ContactPage() {
@@ -68,7 +69,7 @@ export default function ContactPage() {
           <MessageSquare className="h-6 w-6 text-brand-green" />
           <span>Support Hub</span>
         </h1>
-        <p className="text-xs text-gray-500 mt-1">Get in touch with GTA Hub developers or find answers in the FAQ.</p>
+        <p className="text-xs text-gray-500 mt-1">Get in touch with the {BRAND.name} team or find answers in the FAQ.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -90,7 +91,7 @@ export default function ContactPage() {
                 <span>→</span>
               </a>
               <a
-                href="mailto:support@gtahub.store"
+                href={`mailto:${BRAND.supportEmail}`}
                 className="flex items-center justify-between rounded bg-brand-orange/10 border border-brand-orange/20 p-3 text-brand-orange hover:bg-brand-orange/25 transition-all font-bold uppercase"
               >
                 <span>Email Support</span>

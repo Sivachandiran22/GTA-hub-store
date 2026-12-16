@@ -66,7 +66,7 @@ export default function Particles() {
         }
 
         ctx.globalAlpha = p.opacity;
-        ctx.fillStyle = '#00ff87'; // Neon Green ambient color
+        ctx.fillStyle = '#8b7bff'; // Violet ambient colour
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();

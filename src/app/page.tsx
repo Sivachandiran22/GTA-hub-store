@@ -204,7 +204,7 @@ export default async function HomePage() {
     },
     {
       q: 'Is it legal to use these custom mods?',
-      a: 'Our modifications are custom creations and do not contain copyrighted assets from Rockstar Games or Take-Two. They are safe to use in single-player or private FiveM servers.'
+      a: 'Everything we sell is our own original work. Game mods are made for single-player and private servers; we are not affiliated with or endorsed by any game publisher. 3D assets come with a licence for use in your own projects.'
     }
   ];
 
@@ -212,7 +212,7 @@ export default async function HomePage() {
     <div className="space-y-12 pb-20 pt-6">
       {/* 1. Hero Info Banner (Temporarily Hidden)
       <section className="relative overflow-hidden pt-2 pb-2">
-        <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,255,135,0.08),transparent)]" />
+        <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(139,123,255,0.08),transparent)]" />
         
         <div className="absolute right-1/4 top-1/3 h-72 w-72 rounded-full bg-brand-green/5 blur-3xl animate-pulse-glow" />
         <div className="absolute left-1/4 bottom-1/3 h-64 w-64 rounded-full bg-brand-orange/5 blur-3xl animate-pulse-glow" style={{ animationDelay: '2s' }} />
@@ -220,14 +220,14 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10 text-left">
           <div className="inline-flex items-center space-x-2 rounded-full bg-brand-card/60 border border-white/5 px-3 py-1 mb-3 text-[9px] text-brand-green font-medium">
             <Sparkles className="h-3 w-3" />
-            <span>Next-Gen GTA Marketplace</span>
+            <span>Mods &amp; 3D assets marketplace</span>
           </div>
 
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl uppercase">
-            GTA <span className="text-brand-green neon-glow-green">HUB</span> STORE
+            BUFFY <span className="text-brand-green neon-glow-green">MODS</span>
           </h1>
           <p className="mt-1 font-display text-xs md:text-sm font-semibold tracking-wide text-gray-400">
-            Premium GTA Mods Marketplace
+            Game mods, 3D assets &amp; custom builds
           </p>
           <p className="mt-1 max-w-lg text-[10px] text-gray-500 leading-relaxed">
             High-quality Peds, Props, MLOs, Buildings, Vehicles, Scripts and more. All assets are 100% compatible with both FiveM and Single Player (SP).
@@ -310,7 +310,7 @@ export default async function HomePage() {
             <h2 className="font-display text-xl md:text-2xl font-extrabold uppercase text-white tracking-wide">
               Featured Categories
             </h2>
-            <p className="text-xs text-gray-500 mt-1">Explore specialized digital assets for GTA</p>
+            <p className="text-xs text-gray-500 mt-1">Mods, props and 3D assets for every game and engine</p>
           </div>
           <Link href="/shop" className="text-xs font-bold text-brand-green hover:underline flex items-center space-x-1">
             <span>View All</span>
@@ -389,7 +389,7 @@ export default async function HomePage() {
               <div>
                 <h2 className="font-display text-xl md:text-2xl font-extrabold uppercase text-white tracking-wide flex items-center space-x-2">
                   <span>Flash Sales</span>
-                  <span className="text-xs font-sans tracking-normal bg-brand-orange px-2 py-0.5 rounded text-white lowercase">limited offers</span>
+                  <span className="text-xs font-sans tracking-normal bg-brand-orange px-2 py-0.5 rounded text-black lowercase">limited offers</span>
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">Huge discounts on premium assets</p>
               </div>
@@ -423,7 +423,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/shop?type=free"
-            className="rounded bg-brand-orange px-6 py-3 text-xs font-black uppercase text-white tracking-wider shadow-md hover:bg-opacity-95 hover:scale-102 transition-all flex items-center space-x-1"
+            className="rounded bg-brand-orange px-6 py-3 text-xs font-black uppercase text-black tracking-wider shadow-md hover:bg-opacity-95 hover:scale-102 transition-all flex items-center space-x-1"
           >
             <span>Access Library</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -453,7 +453,7 @@ export default async function HomePage() {
                 <div className="pt-2 border-t border-white/5 flex justify-between items-center text-[10px]">
                   <div>
                     <p className="font-display font-bold text-white uppercase">{r.user?.fullName || 'Verified Buyer'}</p>
-                    <p className="text-brand-green mt-0.5">{r.product?.title || 'GTA Mod'}</p>
+                    <p className="text-brand-green mt-0.5">{r.product?.title || 'Buffy Mods asset'}</p>
                   </div>
                   {r.isVerifiedPurchase && (
                     <span className="text-brand-orange font-bold uppercase tracking-wider">Verified Buyer</span>

@@ -13,6 +13,7 @@ export interface Product {
   downloadSize?: string;
   version?: string;
   game?: string;
+  engines?: string[];
   model3dUrl?: string | null;
   isFree?: boolean;
 }

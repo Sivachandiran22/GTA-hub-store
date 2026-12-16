@@ -1,4 +1,6 @@
+import { BRAND } from '@/lib/brand';
 import prisma from './db';
+import { getUsdRates } from '@/lib/rates';
 
 /**
  * Sends a notification to Discord (via Webhook) and Telegram (via Bot API)
@@ -33,7 +35,8 @@ export async function sendOrderNotification(orderId: string, isUpdate: boolean =
     const customerName = order.user?.fullName || 'Anonymous Customer';
     const customerEmail = order.user?.email || 'No Email';
     const amountUSD = order.netAmount.toFixed(2);
-    const amountINR = Math.round(order.netAmount * 83).toLocaleString('en-IN');
+    const rates = await getUsdRates();
+    const amountINR = Math.round(order.netAmount * rates.INR).toLocaleString('en-IN');
     const method = order.paymentMethod;
     const refId = order.paymentIntentId || 'None';
 
@@ -45,8 +48,7 @@ export async function sendOrderNotification(orderId: string, isUpdate: boolean =
     const discordWebhookUrl = process.env.DISCORD_WEBHOOK_URL;
     if (discordWebhookUrl && discordWebhookUrl.startsWith('http')) {
       const discordPayload = {
-        username: "GTA Hub Bot",
-        avatar_url: "https://gta-hub-store.vercel.app/favicon.ico",
+        username: `${BRAND.name} Bot`,
         embeds: [
           {
             title: title,
@@ -59,7 +61,7 @@ export async function sendOrderNotification(orderId: string, isUpdate: boolean =
               { name: "UTR / Transaction Reference", value: `\`${refId}\``, inline: false }
             ],
             footer: {
-              text: "GTA Hub Store System Console"
+              text: `${BRAND.name} System Console`
             },
             timestamp: new Date().toISOString()
           }
@@ -117,4 +119,40 @@ export async function sendOrderNotification(orderId: string, isUpdate: boolean =
   } catch (err) {
     console.error('CRITICAL: Failed to dispatch order notification:', err);
   }
+}
+
+/**
+ * Sends a short plain-text alert to the admin Discord webhook and Telegram chats.
+ * Used for custom order requests. Never throws.
+ */
+export async function notifyAdmins(title: string, lines: string[]) {
+  const text = `${title}\n\n${lines.join('\n')}`;
+  const jobs: Promise<unknown>[] = [];
+
+  const discordWebhookUrl = process.env.DISCORD_WEBHOOK_URL;
+  if (discordWebhookUrl && discordWebhookUrl.startsWith('http')) {
+    jobs.push(
+      fetch(discordWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: `${BRAND.name} Bot`, content: text.slice(0, 1900) }),
+      }).catch((err) => console.error('Discord notify failed:', err))
+    );
+  }
+
+  const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatIds = (process.env.TELEGRAM_CHAT_ID || '').split(',').map((id) => id.trim()).filter(Boolean);
+  if (telegramBotToken) {
+    for (const chatId of chatIds) {
+      jobs.push(
+        fetch(`https://api.telegram.org/bot${telegramBotToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: text.slice(0, 4000) }),
+        }).catch((err) => console.error('Telegram notify failed:', err))
+      );
+    }
+  }
+
+  await Promise.all(jobs);
 }

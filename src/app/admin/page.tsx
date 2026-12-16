@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { GAMES, ENGINES, ASSET_SEGMENT } from '@/lib/catalog';
 import { 
   ShieldAlert, 
   DollarSign, 
@@ -86,6 +87,7 @@ export default function AdminDashboard() {
   const [formIsFeatured, setFormIsFeatured] = useState(false);
   const [formIsFree, setFormIsFree] = useState(false);
   const [formGame, setFormGame] = useState('GTA5');
+  const [formEngines, setFormEngines] = useState<string[]>([]);
   const [formModel3dUrl, setFormModel3dUrl] = useState('');
 
   // File upload state variables
@@ -286,6 +288,7 @@ export default function AdminDashboard() {
     setFormIsFeatured(p.isFeatured || false);
     setFormIsFree(isFree);
     setFormGame(p.game || 'GTA5');
+    setFormEngines(Array.isArray(p.engines) ? p.engines : []);
     setFormZip(p.zipUrl || '');
     setFormModel3dUrl(p.model3dUrl || '');
     
@@ -311,6 +314,7 @@ export default function AdminDashboard() {
     setFormIsFeatured(false);
     setFormIsFree(false);
     setFormGame('GTA5');
+    setFormEngines([]);
     setFormModel3dUrl('');
     
     localStorage.removeItem('gta_hub_admin_draft');
@@ -357,6 +361,7 @@ export default function AdminDashboard() {
           isFeatured: formIsFeatured,
           isFree: formIsFree,
           game: formGame,
+          engines: formGame === ASSET_SEGMENT ? formEngines : [],
           zipUrl: formZip,
           isVisible: makeVisible
         })
@@ -387,6 +392,7 @@ export default function AdminDashboard() {
         setFormIsFeatured(false);
         setFormIsFree(false);
         setFormGame('GTA5');
+        setFormEngines([]);
         setFormModel3dUrl('');
         
         // Refresh catalog lists
@@ -811,6 +817,7 @@ export default function AdminDashboard() {
       setFormIsFeatured(false);
       setFormIsFree(false);
       setFormGame('GTA5');
+      setFormEngines([]);
     }
   };
 
@@ -844,7 +851,13 @@ export default function AdminDashboard() {
         </div>
 
         {/* Console Nav buttons */}
-        <div className="flex space-x-3 text-xs font-bold uppercase tracking-wide">
+        <div className="flex flex-wrap gap-3 text-xs font-bold uppercase tracking-wide">
+          <a href="/admin/custom-orders" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
+            Custom Orders
+          </a>
+          <a href="/admin/portfolio" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
+            Portfolio
+          </a>
           <button
             onClick={() => setActiveSubTab('analytics')}
             className={`rounded px-4 py-2 transition-all ${
@@ -999,7 +1012,7 @@ export default function AdminDashboard() {
                                         setDenyingOrderId(o.id);
                                         setRejectionReason('Your transaction ID is invalid. Please check and submit the correct payment reference.');
                                       }}
-                                      className="rounded bg-brand-orange/15 border border-brand-orange/30 px-2 py-1 text-[9px] font-bold uppercase text-brand-orange hover:bg-brand-orange hover:text-white transition-all hover:scale-102"
+                                      className="rounded bg-brand-orange/15 border border-brand-orange/30 px-2 py-1 text-[9px] font-bold uppercase text-brand-orange hover:bg-brand-orange hover:text-black transition-all hover:scale-102"
                                     >
                                       Deny
                                     </button>
@@ -1312,15 +1325,35 @@ export default function AdminDashboard() {
 
                   {/* Game Segment Dropdown */}
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase text-gray-400">Game Segment</label>
+                    <label className="text-[10px] font-bold uppercase text-gray-400">Game / Asset Type</label>
                     <select
                       value={formGame}
                       onChange={(e) => setFormGame(e.target.value)}
                       className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none"
                     >
-                      <option value="GTA5">GTA V Mods</option>
-                      <option value="3D_MODEL">3D Models</option>
+                      {GAMES.map((g) => (
+                        <option key={g.id} value={g.id}>{g.label}</option>
+                      ))}
                     </select>
+                    {formGame === ASSET_SEGMENT && (
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1">
+                        {ENGINES.map((eng) => (
+                          <label key={eng.id} className="flex items-center space-x-1 text-[10px] text-gray-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={formEngines.includes(eng.id)}
+                              onChange={(e) =>
+                                setFormEngines((prev) =>
+                                  e.target.checked ? [...prev, eng.id] : prev.filter((x) => x !== eng.id)
+                                )
+                              }
+                              className="h-3 w-3"
+                            />
+                            <span>{eng.label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1477,7 +1510,7 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={(e) => handleCreateProductSubmit(e, false)}
-                    className="rounded bg-brand-orange px-6 py-3 text-xs font-black uppercase text-white tracking-wider shadow-md hover:bg-opacity-95"
+                    className="rounded bg-brand-orange px-6 py-3 text-xs font-black uppercase text-black tracking-wider shadow-md hover:bg-opacity-95"
                   >
                     Save as Draft
                   </button>
@@ -1575,7 +1608,7 @@ export default function AdminDashboard() {
                               onClick={() => handleToggleFeatured(p.slug, p.isFeatured)}
                               className={`rounded px-2.5 py-1 text-[10px] font-bold uppercase transition-all duration-200 ${
                                 p.isFeatured
-                                  ? 'bg-brand-orange/15 border border-brand-orange/30 text-brand-orange hover:bg-brand-orange hover:text-white hover:scale-105 hover:shadow-md hover:shadow-brand-orange/20'
+                                  ? 'bg-brand-orange/15 border border-brand-orange/30 text-brand-orange hover:bg-brand-orange hover:text-black hover:scale-105 hover:shadow-md hover:shadow-brand-orange/20'
                                   : 'bg-white/5 border border-transparent text-gray-500 hover:bg-white/10 hover:text-white hover:scale-105'
                               }`}
                             >
@@ -1768,7 +1801,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => handleDenyOrder(denyingOrderId, rejectionReason)}
-                className="rounded bg-brand-orange px-4 py-2 text-xs font-bold uppercase text-white hover:bg-opacity-95"
+                className="rounded bg-brand-orange px-4 py-2 text-xs font-bold uppercase text-black hover:bg-opacity-95"
               >
                 Confirm Deny
               </button>

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/jwt';
 import { toPublicProduct } from '@/lib/public-product';
+import { BRAND } from '@/lib/brand';
+import { ENGINE_IDS } from '@/lib/catalog';
 import prisma from '@/lib/db';
 
 export async function GET(request: Request) {
@@ -26,6 +28,11 @@ export async function GET(request: Request) {
     
     if (game && game !== 'all') {
       where.game = game;
+    }
+
+    const engine = searchParams.get('engine');
+    if (engine && ENGINE_IDS.includes(engine)) {
+      where.engines = { has: engine };
     }
     
     if (category && category !== 'all') {
@@ -133,6 +140,7 @@ export async function POST(request: Request) {
       isFree,
       zipUrl,
       game,
+      engines,
       isVisible
     } = body;
 
@@ -170,9 +178,10 @@ export async function POST(request: Request) {
         isFeatured: !!isFeatured,
         isFree: itemIsFree,
         isVisible: isVisible !== undefined ? !!isVisible : true,
-        game: game || 'GTA5',
+        game: game || "GTA5",
+        engines: cleanEngines(engines),
         zipUrl,
-        seoTitle: `${title} - GTA Hub Store`,
+        seoTitle: `${title} - ${BRAND.name}`,
         seoDescription: shortDescription,
       },
     });
@@ -182,4 +191,9 @@ export async function POST(request: Request) {
     console.error('Create product API error:', err);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
   }
+}
+
+/** Keeps only known engine IDs from the admin form. */
+function cleanEngines(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && ENGINE_IDS.includes(v)) : [];
 }

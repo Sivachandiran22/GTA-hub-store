@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import FormattedPrice from '@/components/formatted-price';
 import { 
   Download, 
   ShoppingBag, 
@@ -319,7 +320,7 @@ export default function UserDashboard() {
                       <span className="text-[10px] text-gray-500 ml-2">({new Date(o.createdAt).toLocaleDateString()})</span>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <span className="font-bold text-brand-green">${o.netAmount.toFixed(2)}</span>
+                      <span className="font-bold text-brand-green"><FormattedPrice price={o.netAmount} /></span>
                       <span className={`rounded px-2 py-0.5 text-[9px] font-bold uppercase ${
                         o.status === 'COMPLETED'
                           ? 'bg-brand-green/10 border border-brand-green/20 text-brand-green'
