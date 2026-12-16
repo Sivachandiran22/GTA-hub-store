@@ -1,8 +1,12 @@
+import { testPaymentsAllowed } from '@/lib/razorpay';
+
 export function getPaypalConfig() {
   const clientId = process.env.PAYPAL_CLIENT_ID;
   const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
   if (!clientId || !clientSecret) return null;
   const live = process.env.PAYPAL_ENV === 'live';
+  // Sandbox payments are fake money: never offer them on the live site by accident.
+  if (!live && !testPaymentsAllowed()) return null;
   return { clientId, clientSecret, live, api: live ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com' };
 }
 

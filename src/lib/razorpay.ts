@@ -2,10 +2,18 @@ import { createHmac, timingSafeEqual } from 'crypto';
 
 const API = 'https://api.razorpay.com/v1';
 
+/** Test/sandbox payments are allowed everywhere except the production site. */
+export function testPaymentsAllowed() {
+  return process.env.VERCEL_ENV !== 'production' || process.env.ALLOW_TEST_PAYMENTS === '1';
+}
+
 export function getRazorpayConfig() {
   const keyId = process.env.RAZORPAY_KEY_ID;
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) return null;
+  // Test keys would let anyone "pay" with test UPI and download for free, so the
+  // live site ignores them unless ALLOW_TEST_PAYMENTS=1 is set on purpose.
+  if (keyId.startsWith('rzp_test_') && !testPaymentsAllowed()) return null;
   return { keyId, keySecret, webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || null };
 }
 
