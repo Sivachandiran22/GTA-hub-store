@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 /*
   Plan (tasteskill, kind gaming store, page type product):
   1 hero       the store named, its newest featured mod as the picture          1 screen
-  2 latest     the shop itself: eight screenshots on open cards                 1-2 screens
+  2 trending   top four: sold in the last 30 days, then most downloaded        1 screen
+  3 latest     the shop itself: eight screenshots on open cards                 1-2 screens
   3 games      where it fits: one tile per game with that game's screenshot     1 screen, surface ground
   4 custom     made to order: a strip of three past builds beside the offer     1 screen
   5 questions  calm: four answers, the rating line merged under them            1 screen
@@ -33,7 +34,8 @@ const GAME_COPY: Record<string, string> = {
 };
 
 export default async function HomePage() {
-  const [featuredRaw, latestRaw, perGame, reviewStats, review] = await Promise.all([
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const [featuredRaw, latestRaw, perGame, reviewStats, review, recentSales, popularRaw] = await Promise.all([
     prisma.product.findFirst({
       where: { isVisible: true, isFeatured: true },
       orderBy: { createdAt: 'desc' },
@@ -56,7 +58,35 @@ export default async function HomePage() {
       orderBy: { createdAt: 'desc' },
       include: { user: { select: { fullName: true } } },
     }),
+    // completed sales per product in the last 30 days
+    prisma.orderItem.groupBy({
+      by: ['productId'],
+      where: { order: { status: 'COMPLETED', createdAt: { gte: since } } },
+      _count: { id: true },
+    }),
+    prisma.product.findMany({
+      where: { isVisible: true },
+      orderBy: [{ downloadsCount: 'desc' }, { createdAt: 'desc' }],
+      take: 24,
+      select: productCardSelect,
+    }),
   ]);
+
+  // Trending: most sold in the last 30 days, then most downloaded overall
+  const salesById = new Map(recentSales.map((s) => [s.productId, s._count.id]));
+  const soldIds = [...salesById.keys()].filter((id) => !popularRaw.some((p) => p.id === id));
+  const soldExtra = soldIds.length
+    ? await prisma.product.findMany({ where: { id: { in: soldIds }, isVisible: true }, select: productCardSelect })
+    : [];
+  const trending = [...popularRaw, ...soldExtra]
+    .sort(
+      (a, b) =>
+        (salesById.get(b.id) ?? 0) - (salesById.get(a.id) ?? 0) ||
+        b.downloadsCount - a.downloadsCount ||
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    )
+    .slice(0, 4)
+    .map(withCardImage);
 
   const latest = latestRaw.map(withCardImage);
   const hero = featuredRaw ? withCardImage(featuredRaw) : latest[0];
@@ -123,7 +153,27 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Latest: the shop itself */}
+      {/* 2. Trending: most sold this month, then most downloaded */}
+      {trending.length > 0 && (
+        <section id="trending" className="screen border-t border-line">
+          <div className="wrap">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <h2 className="display t-h2 text-ink max-w-[18ch]">Trending now</h2>
+              <Link href="/shop?sort=popular" className="link text-[16px]">See the most popular</Link>
+            </div>
+            <ol className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              {trending.map((p, i) => (
+                <li key={p.id}>
+                  <span className="mb-3 block text-[15px] font-medium text-muted">#{i + 1}</span>
+                  <ProductCard product={p as any} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {/* 3. Latest: the shop itself */}
       <section id="latest" className="screen border-t border-line">
         <div className="wrap">
           <div className="flex flex-wrap items-end justify-between gap-6">
