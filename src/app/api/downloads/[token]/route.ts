@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { getR2Config, presignPrivateDownload, R2_PREFIX } from '@/lib/r2';
+import { isBot, syncProductDownloads } from '@/lib/stats';
 
 function extractDriveId(url: string): string | null {
   const match = url.match(/[-\w]{25,}/);
@@ -30,17 +31,17 @@ export async function GET(
       return new Response('This download link has expired. Please request a new one from your dashboard.', { status: 403 });
     }
 
-    // Increment downloads count on the token
-    await prisma.downloadToken.update({
-      where: { id: downloadToken.id },
-      data: { downloadsCount: { increment: 1 } },
-    });
-
-    // Also increment downloads count on the product model
-    await prisma.product.update({
-      where: { id: downloadToken.productId },
-      data: { downloadsCount: { increment: 1 } },
-    });
+    // Record the click on this customer's link (link previews and bots are not counted).
+    if (!isBot(request.headers.get('user-agent'))) {
+      await prisma.downloadToken.update({
+        where: { id: downloadToken.id },
+        data: { downloadsCount: { increment: 1 } },
+      });
+      // The product's public number counts each customer once, so only a first download can change it.
+      if (downloadToken.downloadsCount === 0) {
+        await syncProductDownloads(downloadToken.productId);
+      }
+    }
 
     const zipUrl = downloadToken.product.zipUrl;
 

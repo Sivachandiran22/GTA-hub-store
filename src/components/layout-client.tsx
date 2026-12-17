@@ -10,9 +10,12 @@ import { CURRENCIES } from '@/lib/currency';
 import BrandLogo from '@/components/brand-logo';
 import { BRAND, MAIN_ACTION } from '@/lib/brand';
 import { signInHref } from '@/lib/ui';
+import Script from 'next/script';
+import { adsenseClient, NO_ADS_PATHS } from '@/lib/adsense';
 import { ShoppingBag, User, Search, LogOut, Menu, X, Shield, Check } from 'lucide-react';
 
 const NAV_LINKS = [
+  { name: 'Home', href: '/' },
   { name: 'GTA V mods', href: '/shop?game=GTA5' },
   { name: '3D assets', href: '/shop?game=3D_MODEL' },
   { name: 'Custom orders', href: '/custom-orders' },
@@ -280,11 +283,13 @@ function Footer() {
     {
       title: 'Help',
       links: [
+        { name: 'About us', href: '/about' },
         { name: 'Contact', href: '/contact' },
         { name: 'Your account', href: '/dashboard' },
         { name: 'Questions', href: '/#faq' },
         { name: 'Privacy', href: '/privacy' },
         { name: 'Terms', href: '/terms' },
+        { name: 'Disclaimer', href: '/disclaimer' },
       ],
     },
   ];
@@ -344,8 +349,21 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
     }).catch(() => {});
   }, [pathname]);
 
+  // Google AdSense: loaded once the publisher ID is set, never on sign-in, payment, account or admin pages.
+  const adClient = adsenseClient();
+  const adsAllowed = !!adClient && !!pathname && !NO_ADS_PATHS.some((p) => pathname.startsWith(p));
+
   return (
     <AuthProvider>
+      {adsAllowed && (
+        <Script
+          id="adsense"
+          async
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}
+        />
+      )}
       <CurrencyProvider>
         <CartProvider>
           <div className="flex min-h-screen flex-col bg-ground text-ink">

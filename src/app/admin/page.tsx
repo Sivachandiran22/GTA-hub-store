@@ -24,6 +24,10 @@ interface TelemetrySummary {
   totalRevenue: number;
   totalCustomers: number;
   totalProducts: number;
+  viewsToday?: number;
+  views7?: number;
+  views30?: number;
+  visitors7?: number;
 }
 
 interface RecentOrderType {
@@ -45,6 +49,8 @@ interface TopProductType {
   downloads: number;
   price: number;
   category: string;
+  views?: number;
+  customers?: number;
 }
 
 interface CategoryOption {
@@ -859,7 +865,7 @@ export default function AdminDashboard() {
     return (
       <div className="mx-auto max-w-7xl px-4 py-20 text-center text-xs text-gray-500 uppercase tracking-widest">
         <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-green border-t-transparent mb-4"></div>
-        <div>Verifying operator authority...</div>
+        <div>Checking your admin access...</div>
       </div>
     );
   }
@@ -873,15 +879,18 @@ export default function AdminDashboard() {
             <BarChart3 className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-display text-lg font-black text-white uppercase">Control Center</h1>
-            <p className="text-xs text-gray-500">Marketplace management consoles, analytics telemetry, and content uploads</p>
+            <h1 className="font-display text-lg font-black text-white uppercase">Admin</h1>
+            <p className="text-xs text-gray-500">Sales, visits, products and support in one place</p>
           </div>
         </div>
 
         {/* Console Nav buttons */}
         <div className="flex flex-wrap gap-3 text-xs font-bold uppercase tracking-wide">
+          <a href="/" className="rounded px-4 py-2 transition-all bg-white/5 text-gray-300 hover:text-white">
+            Home
+          </a>
           <a href="/admin/custom-orders" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
-            Custom Orders
+            Custom orders
           </a>
           <a href="/admin/portfolio" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
             Portfolio
@@ -894,7 +903,7 @@ export default function AdminDashboard() {
                 : 'bg-white/5 text-gray-400 hover:text-white'
             }`}
           >
-            Revenue Analytics
+            Overview
           </button>
           <button
             onClick={() => setActiveSubTab('visitor-analytics')}
@@ -904,7 +913,7 @@ export default function AdminDashboard() {
                 : 'bg-white/5 text-gray-400 hover:text-white'
             }`}
           >
-            Visitor Analytics
+            Page visits
           </button>
           <button
             onClick={() => setActiveSubTab('add-product')}
@@ -914,7 +923,7 @@ export default function AdminDashboard() {
                 : 'bg-white/5 text-gray-400 hover:text-white'
             }`}
           >
-            Upload Mod Asset
+            Add product
           </button>
           <button
             onClick={() => setActiveSubTab('manage-products')}
@@ -924,7 +933,7 @@ export default function AdminDashboard() {
                 : 'bg-white/5 text-gray-400 hover:text-white'
             }`}
           >
-            Manage Products
+            Manage products
           </button>
           <button
             onClick={() => setActiveSubTab('chat-console')}
@@ -934,170 +943,170 @@ export default function AdminDashboard() {
                 : 'bg-white/5 text-gray-400 hover:text-white'
             }`}
           >
-            Chat Console
+            Support chat
           </button>
         </div>
       </div>
 
       {loading ? (
         <div className="text-center py-12 text-xs text-gray-500 uppercase tracking-widest animate-pulse">
-          Retrieving server registry...
+          Loading...
         </div>
       ) : (
         <>
           {/* Analytics Sub Tab */}
           {activeSubTab === 'analytics' && summary && (
-            <div className="space-y-8">
-              {/* Telemetry Widgets Grid */}
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {[
-                  { label: 'Total Revenue', value: `$${summary.totalRevenue.toFixed(2)}`, icon: DollarSign, color: 'text-brand-green' },
-                  { label: 'Completed Orders', value: summary.totalOrders, icon: ShoppingBag, color: 'text-brand-green' },
-                  { label: 'Enlisted Clients', value: summary.totalCustomers, icon: Users, color: 'text-brand-orange' },
-                  { label: 'Mod Catalog Items', value: summary.totalProducts, icon: Package, color: 'text-brand-orange' },
-                ].map((widget, idx) => (
-                  <div key={idx} className="rounded-lg bg-brand-card border border-white/5 p-6 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">{widget.label}</span>
-                      <widget.icon className={`h-4 w-4 ${widget.color}`} />
-                    </div>
-                    <p className="font-display text-2xl font-black text-white">{widget.value}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                {/* Recent Orders log */}
-                <div className="lg:col-span-2 space-y-4">
-                  <h2 className="font-display text-xs font-bold uppercase text-white tracking-widest border-b border-white/5 pb-2">
-                    Recent Orders Registry
-                  </h2>
-
-                  {recentOrders.length > 0 ? (
-                    <div className="overflow-x-auto rounded-lg border border-white/5 bg-brand-card/45 text-xs">
-                      <table className="w-full border-collapse text-left">
-                        <thead>
-                          <tr className="border-b border-white/5 bg-black/40 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                            <th className="p-4">Receipt</th>
-                            <th className="p-4">Customer</th>
-                            <th className="p-4">Net Sum</th>
-                            <th className="p-4">Gateway & Reference</th>
-                            <th className="p-4">Purchased Assets</th>
-                            <th className="p-4">Status</th>
-                            <th className="p-4 text-right">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/5 text-gray-300">
-                          {recentOrders.map((o) => (
-                            <tr key={o.id} className="hover:bg-white/5">
-                              <td className="p-4 font-mono font-bold text-white uppercase">{o.orderNumber}</td>
-                              <td className="p-4">
-                                <p className="font-bold">{o.customerName}</p>
-                                <p className="text-[10px] text-gray-500 mt-0.5">{o.customerEmail}</p>
-                              </td>
-                              <td className="p-4 text-brand-green font-bold">${o.amount.toFixed(2)}</td>
-                              <td className="p-4">
-                                <p className="font-bold text-white text-xs uppercase">{o.paymentMethod || 'STRIPE'}</p>
-                                {o.paymentIntentId && (
-                                  <p className="font-mono text-[11px] text-brand-orange mt-1 select-all font-semibold tracking-wider">{o.paymentIntentId}</p>
-                                )}
-                              </td>
-                              <td className="p-4 max-w-[200px]">
-                                {o.items && o.items.length > 0 ? (
-                                  <div className="space-y-0.5">
-                                    {o.items.map((item, idx) => (
-                                      <p key={idx} className="font-bold text-white line-clamp-1" title={item}>
-                                        {item}
-                                      </p>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  <p className="text-gray-500 italic">No assets</p>
-                                )}
-                              </td>
-                              <td className="p-4">
-                                <span className={`rounded px-2 py-0.5 text-[9px] font-bold uppercase ${
-                                  o.status === 'COMPLETED'
-                                    ? 'bg-brand-green/10 border border-brand-green/20 text-brand-green'
-                                    : o.status === 'CANCELLED'
-                                    ? 'bg-red-500/10 border border-red-500/20 text-red-400'
-                                    : 'bg-brand-orange/15 border border-brand-orange/25 text-brand-orange animate-pulse'
-                                }`}>
-                                  {o.status}
-                                </span>
-                              </td>
-                              <td className="p-4 text-right flex flex-wrap gap-1.5 justify-end items-center">
-                                {o.status === 'PENDING' ? (
-                                  <>
-                                    <button
-                                      onClick={() => handleApproveOrder(o.id)}
-                                      className="rounded bg-brand-green px-2 py-1 text-[9px] font-bold uppercase text-black hover:bg-opacity-90 transition-all hover:scale-102"
-                                    >
-                                      Approve
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        setDenyingOrderId(o.id);
-                                        setRejectionReason('Your transaction ID is invalid. Please check and submit the correct payment reference.');
-                                      }}
-                                      className="rounded bg-brand-orange/15 border border-brand-orange/30 px-2 py-1 text-[9px] font-bold uppercase text-brand-orange hover:bg-brand-orange hover:text-black transition-all hover:scale-102"
-                                    >
-                                      Deny
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        setEditingOrderId(o.id);
-                                        setEditingTxId(o.paymentIntentId || '');
-                                      }}
-                                      className="rounded bg-white/5 border border-white/10 px-2 py-1 text-[9px] font-bold uppercase text-gray-300 hover:bg-white/10 hover:text-white transition-all hover:scale-102"
-                                    >
-                                      Edit ID
-                                    </button>
-                                    <button
-                                      onClick={() => handleCancelOrder(o.id)}
-                                      className="rounded bg-red-500/10 border border-red-500/20 px-2 py-1 text-[9px] font-bold uppercase text-red-400 hover:bg-red-600 hover:text-white transition-all hover:scale-102"
-                                    >
-                                      Cancel
-                                    </button>
-                                  </>
-                                ) : o.status === 'CANCELLED' ? (
-                                  <span className="text-[10px] text-red-400 font-bold uppercase tracking-wider">Cancelled / Denied</span>
-                                ) : (
-                                  <span className="text-[10px] text-gray-600 font-bold uppercase">Issued</span>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-gray-500 italic">No orders logged in registry yet.</p>
-                  )}
-                </div>
-
-                {/* Popular products list */}
-                <div className="space-y-4">
-                  <h2 className="font-display text-xs font-bold uppercase text-white tracking-widest border-b border-white/5 pb-2">
-                    Best Performing Assets
-                  </h2>
-
-                  <div className="flex flex-col gap-4">
-                    {topProducts.map((p) => (
-                      <div key={p.id} className="flex justify-between items-center rounded bg-brand-card/50 border border-white/5 p-4 text-xs">
-                        <div className="min-w-0 pr-2">
-                          <p className="font-bold text-white truncate">{p.title}</p>
-                          <p className="text-[10px] text-gray-500 mt-0.5">{p.category} | ${p.price.toFixed(2)}</p>
-                        </div>
-                        <div className="text-right flex-shrink-0">
-                          <p className="font-display font-black text-brand-green">{p.downloads} DLs</p>
-                          <p className="text-[9px] text-gray-500 mt-0.5 uppercase tracking-wider">Downloads</p>
-                        </div>
+            <div className="space-y-10">
+              {/* Sales and traffic at a glance */}
+              <section className="space-y-4">
+                <h2 className="text-sm font-bold text-white">Sales</h2>
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  {[
+                    { label: 'Revenue (paid orders)', value: `$${summary.totalRevenue.toFixed(2)}`, icon: DollarSign },
+                    { label: 'Paid orders', value: summary.totalOrders, icon: ShoppingBag },
+                    { label: 'Customers', value: summary.totalCustomers, icon: Users },
+                    { label: 'Products', value: summary.totalProducts, icon: Package },
+                  ].map((widget) => (
+                    <div key={widget.label} className="rounded-lg bg-brand-card border border-white/5 p-5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-gray-400">{widget.label}</span>
+                        <widget.icon className="h-4 w-4 text-brand-green" aria-hidden />
                       </div>
-                    ))}
-                  </div>
+                      <p className="font-display text-2xl font-black text-white">{widget.value}</p>
+                    </div>
+                  ))}
                 </div>
-              </div>
+                <h2 className="pt-2 text-sm font-bold text-white">Page visits</h2>
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  {[
+                    { label: 'Visits today', value: summary.viewsToday ?? 0 },
+                    { label: 'Visits, last 7 days', value: summary.views7 ?? 0 },
+                    { label: 'Visitors, last 7 days', value: summary.visitors7 ?? 0 },
+                    { label: 'Visits, last 30 days', value: summary.views30 ?? 0 },
+                  ].map((widget) => (
+                    <div key={widget.label} className="rounded-lg bg-brand-card border border-white/5 p-5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-gray-400">{widget.label}</span>
+                        <Eye className="h-4 w-4 text-brand-orange" aria-hidden />
+                      </div>
+                      <p className="font-display text-2xl font-black text-white">{widget.value.toLocaleString()}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500">
+                  A visit is one person opening one page. Reloads within 30 minutes, bots and your admin pages are not counted.{' '}
+                  <button type="button" onClick={() => setActiveSubTab('visitor-analytics')} className="text-brand-green underline underline-offset-2">See every page</button>
+                </p>
+              </section>
+
+              {/* Recent orders */}
+              <section className="space-y-4">
+                <h2 className="text-sm font-bold text-white">Recent orders</h2>
+                {recentOrders.length > 0 ? (
+                  <ul className="divide-y divide-white/5 rounded-lg border border-white/5 bg-brand-card/45 text-sm">
+                    {recentOrders.map((o) => (
+                      <li key={o.id} className="grid gap-4 p-4 md:grid-cols-12 md:items-center">
+                        <div className="md:col-span-3 min-w-0">
+                          <p className="font-mono text-xs font-bold text-white break-all">{o.orderNumber}</p>
+                          <p className="mt-1 text-xs text-gray-500">{new Date(o.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                        </div>
+                        <div className="md:col-span-3 min-w-0">
+                          <p className="font-bold text-white truncate">{o.customerName}</p>
+                          <p className="text-xs text-gray-500 truncate">{o.customerEmail}</p>
+                        </div>
+                        <div className="md:col-span-3 min-w-0">
+                          {o.items && o.items.length > 0 ? (
+                            o.items.map((item, idx) => (
+                              <p key={idx} className="text-gray-300 truncate" title={item}>{item}</p>
+                            ))
+                          ) : (
+                            <p className="text-gray-500">No items</p>
+                          )}
+                          <p className="mt-1 text-xs text-gray-500 truncate">
+                            {o.paymentMethod || 'Manual'}
+                            {o.paymentIntentId ? <> · <span className="font-mono select-all">{o.paymentIntentId}</span></> : null}
+                          </p>
+                        </div>
+                        <div className="md:col-span-3 flex flex-wrap items-center gap-2 md:justify-end">
+                          <span className="font-bold text-white">${o.amount.toFixed(2)}</span>
+                          <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${
+                            o.status === 'COMPLETED'
+                              ? 'bg-emerald-500/10 text-emerald-400'
+                              : o.status === 'CANCELLED'
+                              ? 'bg-red-500/10 text-red-400'
+                              : 'bg-brand-orange/15 text-brand-orange'
+                          }`}>
+                            {o.status === 'COMPLETED' ? 'Paid' : o.status === 'CANCELLED' ? 'Cancelled' : 'Waiting for check'}
+                          </span>
+                          {o.status === 'PENDING' && (
+                            <div className="flex w-full flex-wrap gap-2 md:justify-end">
+                              <button onClick={() => handleApproveOrder(o.id)} className="rounded bg-brand-green px-3 py-1.5 text-xs font-bold text-black hover:opacity-90">
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setDenyingOrderId(o.id);
+                                  setRejectionReason('Your transaction ID is invalid. Please check and submit the correct payment reference.');
+                                }}
+                                className="rounded border border-brand-orange/30 px-3 py-1.5 text-xs font-bold text-brand-orange hover:bg-brand-orange hover:text-black"
+                              >
+                                Deny
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setEditingOrderId(o.id);
+                                  setEditingTxId(o.paymentIntentId || '');
+                                }}
+                                className="rounded border border-white/10 px-3 py-1.5 text-xs font-bold text-gray-300 hover:text-white"
+                              >
+                                Edit ID
+                              </button>
+                              <button onClick={() => handleCancelOrder(o.id)} className="rounded border border-red-500/20 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-600 hover:text-white">
+                                Cancel
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-gray-500">No orders yet.</p>
+                )}
+              </section>
+
+              {/* Products */}
+              <section className="space-y-4">
+                <h2 className="text-sm font-bold text-white">Top products</h2>
+                <div className="overflow-x-auto rounded-lg border border-white/5 bg-brand-card/45">
+                  <table className="w-full min-w-[560px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-white/5 text-xs text-gray-400">
+                        <th scope="col" className="p-4 font-medium">Product</th>
+                        <th scope="col" className="p-4 font-medium text-right">Page views</th>
+                        <th scope="col" className="p-4 font-medium text-right">Customers</th>
+                        <th scope="col" className="p-4 font-medium text-right">Download clicks</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5 text-gray-300">
+                      {topProducts.map((p) => (
+                        <tr key={p.id}>
+                          <td className="p-4">
+                            <p className="font-bold text-white">{p.title}</p>
+                            <p className="text-xs text-gray-500">{p.category} · {p.price > 0 ? `$${p.price.toFixed(2)}` : 'Free'}</p>
+                          </td>
+                          <td className="p-4 text-right tabular-nums">{(p.views ?? 0).toLocaleString()}</td>
+                          <td className="p-4 text-right tabular-nums font-bold text-white">{p.customers ?? 0}</td>
+                          <td className="p-4 text-right tabular-nums">{p.downloads}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-xs text-gray-500">
+                  Customers counts each person once, the number shown on the shop. Download clicks includes repeat downloads. Your own admin test downloads are not counted.
+                </p>
+              </section>
             </div>
           )}
 
