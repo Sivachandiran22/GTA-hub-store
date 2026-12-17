@@ -72,21 +72,30 @@ export default async function HomePage() {
     }),
   ]);
 
-  // Trending: most sold in the last 30 days, then most downloaded overall
+  // Trending: products marked Trending in admin first (up to 8), then the most sold
+  // in the last 30 days and the most downloaded, so the row always has at least 4.
   const salesById = new Map(recentSales.map((s) => [s.productId, s._count.id]));
-  const soldIds = [...salesById.keys()].filter((id) => !popularRaw.some((p) => p.id === id));
+  const pinned = await prisma.product.findMany({
+    where: { isVisible: true, isTrending: true },
+    orderBy: [{ downloadsCount: 'desc' }, { createdAt: 'desc' }],
+    take: 8,
+    select: productCardSelect,
+  });
+  const known = new Set([...popularRaw, ...pinned].map((p) => p.id));
+  const soldIds = [...salesById.keys()].filter((id) => !known.has(id));
   const soldExtra = soldIds.length
     ? await prisma.product.findMany({ where: { id: { in: soldIds }, isVisible: true }, select: productCardSelect })
     : [];
-  const trending = [...popularRaw, ...soldExtra]
+  const pinnedIds = new Set(pinned.map((p) => p.id));
+  const ranked = [...popularRaw, ...soldExtra]
+    .filter((p) => !pinnedIds.has(p.id))
     .sort(
       (a, b) =>
         (salesById.get(b.id) ?? 0) - (salesById.get(a.id) ?? 0) ||
         b.downloadsCount - a.downloadsCount ||
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
-    .slice(0, 4)
-    .map(withCardImage);
+    );
+  const trending = [...pinned, ...ranked.slice(0, Math.max(0, 4 - pinned.length))].map(withCardImage);
 
   const latest = latestRaw.map(withCardImage);
   const hero = featuredRaw ? withCardImage(featuredRaw) : latest[0];
