@@ -8,7 +8,7 @@ import FormattedPrice from '@/components/formatted-price';
 import { field, panel } from '@/lib/ui';
 
 export default function CartPage() {
-  const { cart, removeFromCart, coupon, couponError, applyCoupon, removeCoupon, subtotal, discountAmount, taxAmount, total } = useCart();
+  const { cart, removeFromCart, coupon, couponError, applyCoupon, removeCoupon, subtotal, discountAmount, total } = useCart();
   const [couponInput, setCouponInput] = useState('');
   const [applying, setApplying] = useState(false);
 
@@ -77,7 +77,6 @@ export default function CartPage() {
             {coupon && (
               <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} /></dd></div>
             )}
-            <div className="flex justify-between"><dt className="text-muted">Tax (8%)</dt><dd className="text-ink"><FormattedPrice price={taxAmount} /></dd></div>
             <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">Total</dt><dd className="text-ink"><FormattedPrice price={total} /></dd></div>
           </dl>
 

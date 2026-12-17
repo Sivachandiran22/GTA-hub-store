@@ -181,7 +181,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, 0);
 
   const discountAmount = coupon ? (subtotal * coupon.discountPercentage) / 100 : 0;
-  const taxAmount = (subtotal - discountAmount) * 0.08; // 8% sales tax simulation
+  const taxAmount = 0; // no tax is added; see TAX_RATE in src/lib/pricing.ts
   const total = subtotal - discountAmount + taxAmount;
 
   return (
