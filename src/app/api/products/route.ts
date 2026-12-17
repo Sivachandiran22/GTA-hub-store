@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/jwt';
-import { toPublicProduct } from '@/lib/public-product';
+import { productCardSelect, withCardImage } from '@/lib/media';
 import { BRAND } from '@/lib/brand';
 import { ENGINE_IDS } from '@/lib/catalog';
 import prisma from '@/lib/db';
@@ -71,18 +71,17 @@ export async function GET(request: Request) {
       orderBy = { rating: 'desc' };
     }
 
-    const products = await prisma.product.findMany({
-      where,
-      orderBy,
-      include: {
-        category: {
-          select: { name: true, slug: true }
-        },
-        tags: {
-          select: { tagName: true }
-        }
-      }
-    });
+    // Shoppers get card fields only, with a short /media picture URL; admins get the full rows to edit.
+    const products = isAdmin
+      ? await prisma.product.findMany({
+          where,
+          orderBy,
+          include: {
+            category: { select: { name: true, slug: true } },
+            tags: { select: { tagName: true } },
+          },
+        })
+      : (await prisma.product.findMany({ where, orderBy, select: productCardSelect })).map(withCardImage);
 
     const categories = await prisma.category.findMany({
       select: {
@@ -103,10 +102,11 @@ export async function GET(request: Request) {
       }
     });
 
-    return NextResponse.json({
-      products: isAdmin ? products : products.map(toPublicProduct),
-      categories,
-    });
+    // Public lists are cached at Vercel's edge for a minute, then refreshed in the background.
+    const cache = isAdmin || request.headers.has('authorization')
+      ? 'private, no-store'
+      : 'public, max-age=0, s-maxage=60, stale-while-revalidate=600';
+    return NextResponse.json({ products, categories }, { headers: { 'Cache-Control': cache } });
   } catch (err) {
     console.error('Products API error:', err);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });

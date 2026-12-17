@@ -69,6 +69,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                     price: isFreeProduct ? 0 : item.product.price,
                     salePrice: isFreeProduct ? null : item.product.salePrice,
                     isFree: isFreeProduct || false,
+                    // carts saved before /media held the whole picture as text
+                    thumbnailUrl:
+                      typeof item.product.thumbnailUrl === 'string' && item.product.thumbnailUrl.startsWith('data:')
+                        ? `/media/product/${item.product.id}`
+                        : item.product.thumbnailUrl,
                   },
                 };
               }

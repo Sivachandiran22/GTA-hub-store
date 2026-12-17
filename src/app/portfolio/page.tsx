@@ -6,7 +6,8 @@ import { gameById } from '@/lib/catalog';
 import { youtubeEmbed } from '@/lib/portfolio';
 import { Star, Quote, Wand2, Download, Package, Users } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
+// Rebuilt in the background at most every 5 minutes.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Portfolio',

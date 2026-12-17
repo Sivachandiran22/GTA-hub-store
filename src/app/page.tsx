@@ -2,12 +2,13 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import prisma from '@/lib/db';
-import { toPublicProduct } from '@/lib/public-product';
+import { productCardSelect, productImage, withCardImage } from '@/lib/media';
 import ProductCard from '@/components/product-card';
 import { GAMES } from '@/lib/catalog';
 import { BRAND, MAIN_ACTION } from '@/lib/brand';
 
-export const dynamic = 'force-dynamic';
+// Built once, then refreshed in the background at most every 5 minutes, so visitors never wait on the database.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -36,13 +37,13 @@ export default async function HomePage() {
     prisma.product.findFirst({
       where: { isVisible: true, isFeatured: true },
       orderBy: { createdAt: 'desc' },
-      include: { category: { select: { name: true, slug: true } } },
+      select: productCardSelect,
     }),
     prisma.product.findMany({
       where: { isVisible: true },
       orderBy: { createdAt: 'desc' },
       take: 8,
-      include: { category: { select: { name: true, slug: true } } },
+      select: productCardSelect,
     }),
     prisma.product.groupBy({
       by: ['game'],
@@ -57,8 +58,8 @@ export default async function HomePage() {
     }),
   ]);
 
-  const latest = latestRaw.map(toPublicProduct);
-  const hero = featuredRaw ? toPublicProduct(featuredRaw) : latest[0];
+  const latest = latestRaw.map(withCardImage);
+  const hero = featuredRaw ? withCardImage(featuredRaw) : latest[0];
 
   // one screenshot per game, from that game's newest product
   const games = await Promise.all(
@@ -66,12 +67,12 @@ export default async function HomePage() {
       const pick = await prisma.product.findFirst({
         where: { isVisible: true, game: g.id },
         orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
-        select: { thumbnailUrl: true },
+        select: { id: true, updatedAt: true },
       });
       return {
         ...g,
         count: perGame.find((p) => p.game === g.id)?._count.id ?? 0,
-        image: pick?.thumbnailUrl ?? '',
+        image: pick ? productImage(pick) : '',
       };
     }),
   );
