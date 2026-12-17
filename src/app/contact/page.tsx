@@ -55,14 +55,6 @@ export default function ContactPage() {
               <dt className="text-muted">Email</dt>
               <dd className="mt-1"><a href={`mailto:${BRAND.supportEmail}`} className="link text-ink">{BRAND.supportEmail}</a></dd>
             </div>
-            <div>
-              <dt className="text-muted">Run by</dt>
-              <dd className="mt-1 text-ink">{BRAND.operator}, a proprietorship of {BRAND.proprietor}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Based in</dt>
-              <dd className="mt-1 text-ink">{BRAND.location}</dd>
-            </div>
           </dl>
           <p className="mt-8 text-muted">
             Before you write: the <Link href="/#faq" className="link">common questions</Link>, our <Link href="/terms" className="link">terms and refund rules</Link> and <Link href="/privacy" className="link">privacy policy</Link>.
