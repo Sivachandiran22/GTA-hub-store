@@ -92,7 +92,7 @@ export default function CheckoutPage() {
       setSuccessDetails(data);
       setOrderSuccess(true);
       clearCart();
-      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#8b7bff', '#ffb020', '#ffffff'] });
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#e8394d', '#efefef', '#8c8c8c'] });
     },
     [clearCart]
   );
@@ -123,7 +123,7 @@ export default function CheckoutPage() {
         name: BRAND.name,
         description: created.razorpay.description,
         prefill: { name: fullName, email },
-        theme: { color: '#8b7bff' },
+        theme: { color: '#e8394d' },
         handler: async (resp: Record<string, string>) => {
           try {
             const res = await fetch('/api/payments/razorpay/verify', {
@@ -255,7 +255,6 @@ export default function CheckoutPage() {
     const isPending = successDetails.status === 'PENDING';
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-8 relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(139,123,255,0.05),transparent)]" />
         
         <div className="rounded-2xl bg-brand-card/90 border border-brand-green/30 p-8 backdrop-blur-md space-y-6">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-green/10 text-brand-green">

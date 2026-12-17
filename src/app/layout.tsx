@@ -1,23 +1,41 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import LayoutClient from "@/components/layout-client";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND } from "@/lib/brand";
 
+// Archivo, variable in weight and width: the display set wide at 110%, the text at 100%.
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
+  variable: "--font-archivo",
+});
+
+const title = `${BRAND.name}: game mods and 3D assets for players and creators`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
-  title: {
-    default: `${BRAND.name} — ${BRAND.tagline}`,
-    template: `%s | ${BRAND.name}`,
-  },
+  title: { default: title, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
+  applicationName: BRAND.name,
+
   openGraph: {
-    title: `${BRAND.name} — ${BRAND.tagline}`,
+    title,
     description: BRAND.description,
     siteName: BRAND.name,
     type: "website",
+    locale: "en_US",
   },
+  twitter: { card: "summary_large_image", title, description: BRAND.description },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -26,11 +44,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" className={`h-full ${archivo.variable}`}>
       <body className="min-h-full">
-        <LayoutClient>
-          {children}
-        </LayoutClient>
+        <LayoutClient>{children}</LayoutClient>
         <Analytics />
         <SpeedInsights />
       </body>

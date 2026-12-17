@@ -18,3 +18,6 @@ export const BRAND = {
   upiId: 'vasigaming@upi',
   orderPrefix: 'BFY',
 } as const;
+
+/** The main action: the same words in the nav, the hero and the footer, and nowhere else as a filled button. */
+export const MAIN_ACTION = { label: 'Browse the shop', href: '/shop' } as const;

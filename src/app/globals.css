@@ -1,166 +1,181 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Russo+One&family=Outfit:wght@400;500;600;700;800;900&display=swap');
-
 @import "tailwindcss";
 
+/*
+  Buffy Mods design system (tasteskill 2.5, kind: gaming store).
+  Deal: palette black-crimson (soft black ground, off-white type, one crimson accent;
+  the product screenshots carry the colour), type Archivo (broad, firm, made for games),
+  nav centred, statement footer with a big-word close, pill buttons, arc mark, dark-band rhythm.
+  The accent is lifted from the library's #b11226 to #e8394d so it reads 4.8:1 as text
+  and 5:1 under a black label on this ground.
+*/
+
 @theme {
-  --font-sans: 'Inter', sans-serif;
-  --font-display: 'Russo One', 'Outfit', sans-serif;
-  
-  --color-brand-bg: #0b0a10;
-  --color-brand-card: #0e0e12;
-  --color-brand-green: #8b7bff;
-  --color-brand-green-glow: rgba(139, 123, 255, 0.15);
-  --color-brand-orange: #ffb020;
-  --color-brand-orange-glow: rgba(255, 176, 32, 0.15);
+  --font-sans: var(--font-archivo), 'Archivo', system-ui, sans-serif;
+  --font-display: var(--font-archivo), 'Archivo', system-ui, sans-serif;
+
+  --color-ground: #0a0a0a;
+  --color-surface: #151515;
+  --color-raised: #1c1c1c;
+  --color-ink: #efefef;
+  --color-muted: #8c8c8c;
+  --color-line: rgb(239 239 239 / 0.12);
+  --color-accent: #e8394d;
+
+  /* Older class names, mapped onto the new system so every page follows it. */
+  --color-brand-bg: #0a0a0a;
+  --color-brand-card: #151515;
+  --color-brand-green: #e8394d;
+  --color-brand-green-glow: transparent;
+  --color-brand-orange: #efefef;
+  --color-brand-orange-glow: transparent;
 }
 
 :root {
-  --background: #0b0a10;
-  --foreground: #f3f4f6;
-  --primary: #8b7bff;
-  --secondary: #ffb020;
+  --background: #0a0a0a;
+  --foreground: #efefef;
+  --nav: 72px;
+  --gut: 80px;
+  --padt: 120px;
+  --padb: 72px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 220ms;
+  color-scheme: dark;
 }
+@media (max-width: 1023px) { :root { --gut: 48px; } }
+@media (max-width: 639px) { :root { --nav: 56px; --gut: 24px; --padt: 96px; --padb: 48px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: var(--nav); }
 
 body {
-  background-color: var(--background);
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(139, 123, 255, 0.06), transparent 50%),
-    radial-gradient(circle at 50% 100%, rgba(255, 176, 32, 0.03), transparent 50%);
-  background-attachment: fixed;
+  margin: 0;
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #0a0a0c;
-}
-::-webkit-scrollbar-thumb {
-  background: #22222a;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #ffb020;
-}
+::selection { background: var(--color-accent); color: #0a0a0a; }
 
-/* Glassmorphism panel helper */
-.glass-panel {
-  background: rgba(20, 20, 24, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
-.glass-panel-glow {
-  background: rgba(20, 20, 24, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(139, 123, 255, 0.2);
-  box-shadow: 0 0 25px rgba(139, 123, 255, 0.05);
-}
+@layer components {
+/* ---------------------------------------------------------------- layout */
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; }
 
-/* Background Animated Grid */
-.bg-grid-pattern {
-  background-size: 50px 50px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+/* one section per screen: every homepage section is at least one screen tall */
+.screen {
+  min-height: 100svh;
+  padding-top: var(--padt);
+  padding-bottom: var(--padb);
 }
+.screen--alt { background: var(--color-surface); }
 
-/* Keyframe animations */
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.4;
-    transform: scale(1.05);
-  }
+/* ---------------------------------------------------------------- type */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  text-wrap-style: balance;
 }
+.t-h1 { font-size: clamp(38px, 4.4vw + 10px, 72px); letter-spacing: -0.035em; }
+.t-h2 { font-size: clamp(30px, 2.2vw + 18px, 48px); }
+.t-h3 { font-size: clamp(22px, 0.7vw + 18px, 28px); }
+.t-lead { font-size: clamp(18px, 0.3vw + 16px, 20px); line-height: 1.55; }
+.t-label { font-size: 13px; font-weight: 500; line-height: 1.4; }
+.muted { color: var(--color-muted); }
+.measure { max-width: 62ch; }
 
-.animate-pulse-glow {
-  animation: pulseGlow 6s infinite ease-in-out;
+/* ---------------------------------------------------------------- buttons (pill) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding-inline: 24px; border-radius: 999px;
+  font-size: 16px; font-weight: 500; line-height: 1; white-space: nowrap;
+  border: 1px solid transparent; cursor: pointer;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-
-/* Custom glow utility */
-.neon-glow-green {
-  text-shadow: 0 0 10px rgba(139, 123, 255, 0.4), 0 0 20px rgba(139, 123, 255, 0.15);
+.btn:active { transform: translateY(1px) scale(0.985); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn--primary { background: var(--color-accent); color: #0a0a0a; }
+.btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 88%, white); }
+.btn--primary::after {
+  content: ""; width: 12px; height: 12px; margin-right: -2px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--dur) var(--ease);
 }
+.btn--secondary { background: color-mix(in oklab, var(--color-ink) 8%, var(--color-ground)); color: var(--color-ink); }
+.btn--secondary:hover { background: color-mix(in oklab, var(--color-ink) 14%, var(--color-ground)); }
+@media (hover: hover) and (pointer: fine) { .btn--primary:hover::after { transform: translateX(3px); } }
+@media (max-width: 639px) { .btn-row > .btn { width: 100%; } }
 
-.neon-glow-orange {
-  text-shadow: 0 0 10px rgba(255, 176, 32, 0.4), 0 0 20px rgba(255, 176, 32, 0.15);
+/* one link look: ink with a drawn underline */
+.link {
+  color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px;
+  text-decoration-color: rgb(239 239 239 / 0.3); transition: text-decoration-color var(--dur) var(--ease);
 }
+.link:hover { text-decoration-color: currentColor; }
 
-.gradient-text-green {
-  background: linear-gradient(135deg, #8b7bff 0%, #00b8ff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* ---------------------------------------------------------------- cards and photos */
+.card-link { display: block; transition: transform var(--dur) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .card-link:hover { transform: translateY(-2px); } }
+.photo { overflow: hidden; background: var(--color-raised); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 500ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .card-link:hover .photo img, a.photo:hover img { transform: scale(1.025); } }
+
+/* ---------------------------------------------------------------- the hero enters once */
+@keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+[data-enter] > * { animation: enter 700ms var(--ease) both; }
+[data-enter] > *:nth-child(2) { animation-delay: 80ms; }
+[data-enter] > *:nth-child(3) { animation-delay: 160ms; }
+[data-enter] > *:nth-child(4) { animation-delay: 240ms; }
+[data-enter] > *:nth-child(5) { animation-delay: 320ms; }
+
+  .legal { font-size: 17px; line-height: 1.65; color: color-mix(in srgb, var(--color-ink) 90%, transparent); }
+  .legal > * + * { margin-top: 40px; }
+  .legal h2 { font-weight: 500; font-stretch: 110%; font-size: 24px; line-height: 1.2; color: var(--color-ink); margin-bottom: 12px; }
+  .legal p + p { margin-top: 12px; }
+  .legal ul { list-style: disc; padding-left: 1.5rem; }
+  .legal li + li { margin-top: 8px; }
+  .legal strong { color: var(--color-ink); font-weight: 500; }
+  .legal a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+} /* end of @layer components */
+
+/* ---------------------------------------------------------------- the older pages
+   Unlayered rules beat Tailwind's utilities, so these bring every older page onto the
+   system: sentence case, no tracked capitals, weights 400/500, nothing under 13px,
+   no glow, blink or frosted glass. */
+.uppercase { text-transform: none; }
+.lowercase { text-transform: none; }
+.tracking-wide, .tracking-wider, .tracking-widest { letter-spacing: 0; }
+.font-bold, .font-extrabold, .font-black, .font-semibold { font-weight: 500; }
+.text-xs, .text-\[9px\], .text-\[10px\], .text-\[11px\], .text-\[12px\] { font-size: 13px; line-height: 1.5; }
+.font-display { font-stretch: 110%; letter-spacing: -0.02em; }
+.animate-ping, .animate-pulse, .animate-pulse-glow, .animate-bounce { animation: none; }
+.backdrop-blur-sm, .backdrop-blur, .backdrop-blur-md, .backdrop-blur-lg, .backdrop-blur-xl { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hover\:scale-102:hover, .hover\:scale-105:hover, .hover\:scale-110:hover { transform: none; }
+
+/* older helpers, kept as names, now plain */
+.glass-panel, .glass-panel-glow { background: var(--color-surface); border: 1px solid var(--color-line); }
+.neon-glow-green, .neon-glow-orange, .text-shadow-orange { text-shadow: none; }
+.gradient-text-green, .gradient-text-orange { color: var(--color-ink); }
+.gta-mission-passed { font-family: var(--font-display); font-stretch: 110%; letter-spacing: -0.02em; text-shadow: none; }
+.bg-grid-pattern, .bg-gta-carbon, .gta-gaming-scanlines { background: none; }
+.gta-hazard-green, .gta-hazard-orange { background: var(--color-accent); }
+.glow-hover { transition: transform var(--dur) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .glow-hover:hover { transform: translateY(-2px); } }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--color-ground); }
+::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
-.gradient-text-orange {
-  background: linear-gradient(135deg, #ffb020 0%, #ffc000 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.glow-hover {
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-
-.glow-hover:hover {
-  box-shadow: 0 0 15px rgba(139, 123, 255, 0.4);
-  border-color: #8b7bff;
-  transform: translateY(-2px);
-}
-
-/* GTA V Carbon fiber background mesh pattern */
-.bg-gta-carbon {
-  background-color: #0d0d11;
-  background-image: 
-    linear-gradient(45deg, #07070a 25%, transparent 25%), 
-    linear-gradient(-45deg, #07070a 25%, transparent 25%), 
-    linear-gradient(45deg, transparent 75%, #07070a 75%), 
-    linear-gradient(-45deg, transparent 75%, #07070a 75%);
-  background-size: 8px 8px;
-  background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
-}
-
-/* GTA V Hazard stripes */
-.gta-hazard-green {
-  background: repeating-linear-gradient(
-    -45deg,
-    #8b7bff,
-    #8b7bff 10px,
-    #000000 10px,
-    #000000 20px
-  );
-}
-
-.gta-hazard-orange {
-  background: repeating-linear-gradient(
-    -45deg,
-    #ffb020,
-    #ffb020 10px,
-    #000000 10px,
-    #000000 20px
-  );
-}
-
-/* GTA mission passed arcade style neon shadow */
-.gta-mission-passed {
-  font-family: 'Russo One', sans-serif;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 8px rgba(139, 123, 255, 0.6), 0 0 20px rgba(139, 123, 255, 0.2);
-}
-
-/* scanlines CRT gaming overlay */
-.gta-gaming-scanlines {
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
-  background-size: 100% 4px, 6px 100%;
-}
-

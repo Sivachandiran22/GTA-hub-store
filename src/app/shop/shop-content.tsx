@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ProductCard from '@/components/product-card';
 import { GAMES, ENGINES, ASSET_SEGMENT, gameById } from '@/lib/catalog';
-import { Search, SlidersHorizontal, Check, RefreshCw, X, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 interface CategoryWithCount {
   id: string;
@@ -125,255 +125,163 @@ export default function ShopContent() {
     router.push('/shop');
   };
 
+  const field =
+    'h-11 w-full rounded-full bg-surface px-4 text-[16px] text-ink placeholder:text-muted border border-line focus:border-ink/40 focus:outline-none';
+  const option = (active: boolean) =>
+    `flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[16px] transition-colors ${
+      active ? 'bg-white/[0.08] text-ink' : 'text-muted hover:text-ink'
+    }`;
+  const heading = activeSearch
+    ? `Results for “${activeSearch}”`
+    : activeGameInfo
+      ? `${activeGameInfo.label}${activeGame === ASSET_SEGMENT ? '' : ' mods'}`
+      : activeType === 'free'
+        ? 'Free downloads'
+        : 'The shop';
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Header title */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between border-b border-white/5 pb-6 mb-8 gap-4">
+    <div className="wrap pt-12 pb-24 lg:pt-16">
+      <div className="flex flex-col gap-6 border-b border-line pb-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-black uppercase text-white tracking-wider">
-            Modifications Catalog
-          </h1>
-          <p className="text-xs text-gray-500 mt-1">
-            Browse through {products.length} premium digital mods and configurations
+          <h1 className="display t-h1 text-ink">{heading}</h1>
+          <p className="mt-3 text-muted">
+            {loading ? 'Loading the catalogue' : `${products.length} ${products.length === 1 ? 'item' : 'items'}`}
           </p>
         </div>
-
-        {/* Sort Controls */}
-        <div className="flex items-center space-x-3 self-end md:self-auto">
-          <span className="text-xs text-gray-400 font-medium uppercase tracking-wide">Sort By:</span>
+        <label className="flex items-center gap-3 text-muted">
+          <span className="text-[15px]">Sort by</span>
           <select
             value={activeSort}
             onChange={(e) => updateQueries({ sort: e.target.value })}
-            className="rounded bg-brand-card border border-white/10 px-3 py-1.5 text-xs text-white focus:border-brand-green focus:outline-none"
+            className="h-11 rounded-full border border-line bg-surface px-4 text-[16px] text-ink focus:outline-none"
           >
-            <option value="newest">Newest Uploads</option>
-            <option value="popular">Most Popular</option>
-            <option value="rating">Highest Rated</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
+            <option value="newest">Newest</option>
+            <option value="popular">Most downloaded</option>
+            <option value="rating">Highest rated</option>
+            <option value="price-asc">Price, low to high</option>
+            <option value="price-desc">Price, high to low</option>
           </select>
-        </div>
+        </label>
       </div>
 
-      {/* Game Tabs */}
-      <div className="flex border-b border-white/5 mb-8 text-xs font-bold uppercase tracking-wider gap-6 overflow-x-auto whitespace-nowrap">
+      <nav aria-label="Games" className="flex gap-2 overflow-x-auto py-6 whitespace-nowrap">
         {[
           { id: 'all', label: 'All', href: '/shop', comingSoon: false },
           ...GAMES.map((g) => ({ id: g.id, label: g.label, href: `/shop?game=${g.id}`, comingSoon: !!g.comingSoon })),
-        ].map((tab) => {
-          const isActive = activeGame === tab.id;
-          const isComingSoon = tab.comingSoon;
-          return (
-            <Link
-              key={tab.id}
-              href={tab.href}
-              className={`pb-3 transition-colors duration-200 border-b-2 -mb-[2px] flex items-center space-x-1.5 ${
-                isActive
-                  ? 'border-brand-green text-brand-green font-black'
-                  : 'border-transparent text-gray-400 hover:text-white'
-              }`}
-            >
-              <span>{tab.label}</span>
-              {isComingSoon && (
-                <span className="rounded bg-brand-orange/20 border border-brand-orange/30 px-1.5 py-0.5 text-[8px] text-brand-orange">
-                  soon
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </div>
+        ].map((tab) => (
+          <Link
+            key={tab.id}
+            href={tab.href}
+            aria-current={activeGame === tab.id ? 'page' : undefined}
+            className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[16px] transition-colors ${
+              activeGame === tab.id ? 'bg-ink text-ground' : 'bg-surface text-muted hover:text-ink'
+            }`}
+          >
+            {tab.label}
+            {tab.comingSoon && <span className={activeGame === tab.id ? 'text-ground/60' : 'text-muted'}>· soon</span>}
+          </Link>
+        ))}
+      </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-        {/* Sidebar Filters */}
-        <div className="space-y-6 lg:col-span-1">
-          {/* Active Filters list / Reset */}
-          <div className="rounded-lg bg-brand-card/30 border border-white/5 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase text-white tracking-wide flex items-center space-x-1.5">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-brand-green" />
-                <span>Filters</span>
-              </span>
-              <button
-                onClick={resetFilters}
-                className="text-[10px] uppercase font-bold text-brand-orange hover:underline flex items-center space-x-1"
-              >
-                <X className="h-3 w-3" />
-                <span>Clear All</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Search form */}
-          <form onSubmit={handleSearchSubmit} className="relative">
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
+        <aside className="space-y-10 lg:col-span-3" aria-label="Filters">
+          <form onSubmit={handleSearchSubmit} className="relative" role="search">
+            <Search className="pointer-events-none absolute left-4 top-3 h-5 w-5 text-muted" aria-hidden="true" />
             <input
-              type="text"
-              placeholder="Search catalog..."
+              type="search"
+              placeholder="Search the shop"
+              aria-label="Search the shop"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full rounded bg-brand-card border border-white/10 pl-10 pr-4 py-2.5 text-xs text-white focus:border-brand-green focus:outline-none"
+              className={`${field} pl-11`}
             />
-            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
           </form>
 
-          {/* Engine Filter (3D assets only) */}
-          {activeGame === ASSET_SEGMENT && (
-            <div className="rounded-lg bg-brand-card/30 border border-white/5 p-4 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-white">Engine / Format</h3>
-              <div className="flex flex-col space-y-1.5 text-xs">
-                {[{ id: '', label: 'All formats' }, ...ENGINES].map((eng) => (
-                  <button
-                    key={eng.id || 'all'}
-                    onClick={() => updateQueries({ engine: eng.id || null })}
-                    className={`text-left px-2 py-1.5 rounded transition-all ${
-                      activeEngine === eng.id
-                        ? 'bg-brand-green/10 text-brand-green font-bold border-l-2 border-brand-green'
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    {eng.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Category Filter */}
-          {activeGame !== ASSET_SEGMENT && (
-            <div className="rounded-lg bg-brand-card/30 border border-white/5 p-4 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-white">Categories</h3>
-              <div className="flex flex-col space-y-1.5 text-xs">
-                <button
-                  onClick={() => updateQueries({ category: 'all' })}
-                  className={`text-left px-2 py-1.5 rounded transition-all flex items-center justify-between ${
-                    activeCategory === 'all'
-                      ? 'bg-brand-green/10 text-brand-green font-bold border-l-2 border-brand-green'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  <span>All Assets</span>
+          {activeGame === ASSET_SEGMENT ? (
+            <div>
+              <p className="t-label mb-3 text-muted">Engine or format</p>
+              {[{ id: '', label: 'All formats' }, ...ENGINES].map((eng) => (
+                <button key={eng.id || 'all'} onClick={() => updateQueries({ engine: eng.id || null })} className={option(activeEngine === eng.id)}>
+                  {eng.label}
                 </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => updateQueries({ category: cat.slug })}
-                    className={`text-left px-2 py-1.5 rounded transition-all flex items-center justify-between ${
-                      activeCategory === cat.slug
-                        ? 'bg-brand-green/10 text-brand-green font-bold border-l-2 border-brand-green'
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    <span>{cat.name}</span>
-                    <span className="text-[10px] text-gray-500">({cat._count.products})</span>
-                  </button>
-                ))}
-              </div>
+              ))}
+            </div>
+          ) : (
+            <div>
+              <p className="t-label mb-3 text-muted">Category</p>
+              <button onClick={() => updateQueries({ category: 'all' })} className={option(activeCategory === 'all')}>
+                Everything
+              </button>
+              {categories.map((cat) => (
+                <button key={cat.id} onClick={() => updateQueries({ category: cat.slug })} className={option(activeCategory === cat.slug)}>
+                  <span>{cat.name}</span>
+                  <span className="text-[15px] text-muted">{cat._count.products}</span>
+                </button>
+              ))}
             </div>
           )}
 
-          {/* Type Filter */}
-          <div className="rounded-lg bg-brand-card/30 border border-white/5 p-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">License Type</h3>
-            <div className="grid grid-cols-3 gap-1 rounded bg-black/40 p-1 text-center text-xs">
+          <div>
+            <p className="t-label mb-3 text-muted">Price</p>
+            <div className="grid grid-cols-3 gap-1 rounded-full bg-surface p-1">
               {[
                 { name: 'All', value: 'all' },
                 { name: 'Paid', value: 'paid' },
                 { name: 'Free', value: 'free' },
-              ].map((type) => (
+              ].map((t) => (
                 <button
-                  key={type.value}
-                  onClick={() => updateQueries({ type: type.value })}
-                  className={`rounded py-1 text-[11px] font-bold uppercase transition-all ${
-                    activeType === type.value
-                      ? 'bg-brand-green text-black'
-                      : 'text-gray-400 hover:text-white'
+                  key={t.value}
+                  onClick={() => updateQueries({ type: t.value })}
+                  aria-pressed={activeType === t.value}
+                  className={`h-9 rounded-full text-[15px] transition-colors ${
+                    activeType === t.value ? 'bg-ink text-ground' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  {type.name}
+                  {t.name}
                 </button>
               ))}
             </div>
-          </div>
-
-          {/* Price Range Filter */}
-          <div className="rounded-lg bg-brand-card/30 border border-white/5 p-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white">Price Limit</h3>
-            <form onSubmit={handlePriceApply} className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <input
-                  type="number"
-                  placeholder="Min ($)"
-                  value={minPriceInput}
-                  onChange={(e) => setMinPriceInput(e.target.value)}
-                  className="w-full rounded bg-brand-card border border-white/10 px-2.5 py-2 text-xs text-white focus:border-brand-green focus:outline-none"
-                />
-                <span className="text-gray-500 text-xs">—</span>
-                <input
-                  type="number"
-                  placeholder="Max ($)"
-                  value={maxPriceInput}
-                  onChange={(e) => setMaxPriceInput(e.target.value)}
-                  className="w-full rounded bg-brand-card border border-white/10 px-2.5 py-2 text-xs text-white focus:border-brand-green focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full rounded bg-brand-orange py-2 text-xs font-bold uppercase text-black hover:bg-opacity-90 transition-all flex items-center justify-center space-x-1"
-              >
-                <span>Apply Range</span>
-              </button>
+            <form onSubmit={handlePriceApply} className="mt-4 flex items-center gap-2">
+              <input type="number" min="0" placeholder="Min $" aria-label="Lowest price in US dollars" value={minPriceInput} onChange={(e) => setMinPriceInput(e.target.value)} className={field} />
+              <span className="text-muted">to</span>
+              <input type="number" min="0" placeholder="Max $" aria-label="Highest price in US dollars" value={maxPriceInput} onChange={(e) => setMaxPriceInput(e.target.value)} className={field} />
+              <button type="submit" className="btn btn--secondary px-4">Go</button>
             </form>
           </div>
-        </div>
 
-        {/* Catalog Grid */}
-        <div className="lg:col-span-3">
+          <button onClick={resetFilters} className="link text-[16px]">Clear all filters</button>
+        </aside>
+
+        <div className="lg:col-span-9">
           {activeGameInfo?.comingSoon && products.length === 0 && !loading ? (
-            <div className="rounded-lg border border-dashed border-brand-orange/20 py-24 text-center bg-brand-card/40 backdrop-blur-sm">
-              <Sparkles className="mx-auto h-12 w-12 text-brand-orange mb-4 animate-pulse" />
-              <h2 className="font-display text-lg font-black uppercase text-white tracking-widest">{activeGameInfo?.label} Mods</h2>
-              <span className="mt-2 inline-block rounded bg-brand-orange/15 border border-brand-orange/30 px-3 py-1 text-[10px] font-bold text-brand-orange uppercase tracking-wider animate-bounce">
-                Coming Soon
-              </span>
-              <p className="text-xs text-gray-500 mt-3 max-w-sm mx-auto leading-relaxed">
-                We are preparing vehicles, characters and script packs for this game. Stay tuned, or request a custom build!
+            <div className="rounded-2xl bg-surface px-8 py-20">
+              <h2 className="display t-h2 text-ink">{activeGameInfo.label} mods are on the way</h2>
+              <p className="t-lead mt-4 text-muted measure">
+                We are building the first packs for this game now. If you need something sooner, we can make it for you.
               </p>
+              <Link href="/custom-orders" className="btn btn--secondary mt-8">Order a custom build</Link>
             </div>
           ) : loading ? (
-            /* Loading skeletons */
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="animate-pulse rounded-lg bg-brand-card/50 border border-white/5 p-4 space-y-4">
-                  <div className="aspect-video w-full rounded bg-gray-800" />
-                  <div className="h-4 w-1/4 rounded bg-gray-800" />
-                  <div className="h-6 w-3/4 rounded bg-gray-800" />
-                  <div className="flex justify-between items-center pt-2">
-                    <div className="h-4 w-1/3 rounded bg-gray-800" />
-                    <div className="h-8 w-8 rounded-full bg-gray-800" />
-                  </div>
+                <div key={i}>
+                  <div className="aspect-video rounded-xl bg-surface" />
+                  <div className="mt-4 h-5 w-3/4 rounded bg-surface" />
+                  <div className="mt-2 h-4 w-1/2 rounded bg-surface" />
                 </div>
               ))}
             </div>
           ) : products.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((p) => (
                 <ProductCard key={p.id} product={p as any} />
               ))}
             </div>
           ) : (
-            /* Empty state */
-            <div className="rounded-lg border border-dashed border-white/10 py-16 text-center">
-              <RefreshCw className="mx-auto h-10 w-10 text-gray-500 mb-4 animate-spin-slow" />
-              <p className="text-sm font-bold text-white uppercase tracking-wide">No mods found</p>
-              <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto leading-relaxed">
-                We couldn't find any products matching your filters. Try resetting the criteria or exploring general categories.
-              </p>
-              <button
-                onClick={resetFilters}
-                className="mt-4 rounded bg-brand-green px-4 py-2 text-xs font-bold text-black uppercase"
-              >
-                Reset Catalog
-              </button>
+            <div className="rounded-2xl bg-surface px-8 py-20">
+              <h2 className="display t-h3 text-ink">Nothing matches those filters</h2>
+              <p className="mt-3 text-muted measure">Try a wider price, another category, or clear the filters to see everything.</p>
+              <button onClick={resetFilters} className="btn btn--secondary mt-8">Clear all filters</button>
             </div>
           )}
         </div>
