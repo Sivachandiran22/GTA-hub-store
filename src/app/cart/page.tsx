@@ -2,211 +2,104 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
-import { Trash2, ArrowRight, Tag, X, ShoppingBag } from 'lucide-react';
+import { X } from 'lucide-react';
 import FormattedPrice from '@/components/formatted-price';
+import { field, panel } from '@/lib/ui';
 
 export default function CartPage() {
-  const router = useRouter();
-  const {
-    cart,
-    removeFromCart,
-    coupon,
-    couponError,
-    applyCoupon,
-    removeCoupon,
-    subtotal,
-    discountAmount,
-    taxAmount,
-    total,
-  } = useCart();
-
+  const { cart, removeFromCart, coupon, couponError, applyCoupon, removeCoupon, subtotal, discountAmount, taxAmount, total } = useCart();
   const [couponInput, setCouponInput] = useState('');
   const [applying, setApplying] = useState(false);
 
-  const handleApplyCouponSubmit = async (e: React.FormEvent) => {
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponInput.trim()) return;
     setApplying(true);
-    const success = await applyCoupon(couponInput.trim());
+    const ok = await applyCoupon(couponInput.trim());
     setApplying(false);
-    if (success) {
-      setCouponInput('');
-    }
-  };
-
-  const handleProceed = () => {
-    router.push('/checkout');
+    if (ok) setCouponInput('');
   };
 
   if (cart.length === 0) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-card border border-white/5 mb-6 text-gray-500">
-          <ShoppingBag className="h-8 w-8" />
+      <div className="wrap flex min-h-[calc(100svh-var(--nav))] items-center py-16">
+        <div className="measure">
+          <h1 className="display t-h2 text-ink">Your cart is empty</h1>
+          <p className="t-lead mt-4 text-muted">Add a mod or a model from the shop and it waits here until you pay.</p>
+          <Link href="/shop" className="btn btn--primary mt-10">Browse the shop</Link>
         </div>
-        <h1 className="font-display text-xl font-bold uppercase text-white tracking-wide">
-          Your Shopping Cart is Empty
-        </h1>
-        <p className="text-xs text-gray-500 mt-2 max-w-sm mx-auto leading-relaxed">
-          Looks like you haven't added any mods to your cart yet. Explore our premium store to discover amazing assets.
-        </p>
-        <Link
-          href="/shop"
-          className="mt-6 inline-block rounded bg-brand-green px-6 py-3 text-xs font-black uppercase text-black tracking-wider shadow-md hover:bg-opacity-95"
-        >
-          Browse Mods Catalog
-        </Link>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-      <div>
-        <h1 className="font-display text-2xl font-black uppercase text-white tracking-wider">
-          Shopping Cart
-        </h1>
-        <p className="text-xs text-gray-500 mt-1">Review your selected digital products before checkout</p>
-      </div>
+    <div className="wrap py-12 lg:py-16">
+      <h1 className="display t-h2 text-ink">Your cart</h1>
+      <p className="mt-3 text-muted">{cart.length} {cart.length === 1 ? 'item' : 'items'}. Files are in your account as soon as the payment clears.</p>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Cart items list (Left 2 cols) */}
-        <div className="lg:col-span-2 space-y-4">
+      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-6">
+        <ul className="divide-y divide-line border-y border-line lg:col-span-7">
           {cart.map((item) => {
-            const isFreeItem = item.product.isFree || item.product.price === 0;
-            const price = isFreeItem
-              ? 0
-              : item.product.salePrice !== null
-              ? item.product.salePrice
-              : item.product.price;
+            const free = item.product.isFree || item.product.price === 0;
+            const price = free ? 0 : item.product.salePrice ?? item.product.price;
             return (
-              <div
-                key={item.product.id}
-                className="flex items-center space-x-4 rounded-lg bg-brand-card/70 border border-white/5 p-4"
-              >
-                <img
-                  src={item.product.thumbnailUrl}
-                  alt={item.product.title}
-                  className="h-16 w-24 rounded object-cover flex-shrink-0 bg-gray-900"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=100&auto=format&fit=crop';
-                  }}
-                />
-                
-                <div className="flex-1 min-w-0">
-                  <span className="text-[10px] uppercase font-bold text-gray-500">
-                    {item.product.category?.name}
-                  </span>
-                  <Link
-                    href={`/product/${item.product.slug}`}
-                    className="block text-xs font-bold text-white hover:text-brand-green truncate mt-0.5"
-                  >
+              <li key={item.product.id} className="flex items-center gap-4 py-5 sm:gap-6">
+                <Link href={`/product/${item.product.slug}`} className="photo block aspect-video w-28 shrink-0 rounded-lg sm:w-40" aria-label={item.product.title}>
+                  <img src={item.product.thumbnailUrl} alt="" loading="lazy" decoding="async" />
+                </Link>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/product/${item.product.slug}`} className="block truncate text-[17px] text-ink hover:underline">
                     {item.product.title}
                   </Link>
-                  {item.product.downloadSize && (
-                    <span className="text-[10px] text-gray-500 mt-0.5 block">Size: {item.product.downloadSize}</span>
-                  )}
+                  <p className="mt-1 text-[15px] text-muted">
+                    {item.product.category?.name}
+                    {item.product.downloadSize ? ` · ${item.product.downloadSize}` : ''}
+                  </p>
                 </div>
-
-                <div className="flex items-center space-x-4">
-                  <span className="text-xs font-bold text-white">
-                    {isFreeItem ? (
-                      <span className="text-brand-green uppercase font-black">Free</span>
-                    ) : (
-                      <FormattedPrice price={price} />
-                    )}
-                  </span>
-                  <button
-                    onClick={() => removeFromCart(item.product.id)}
-                    className="text-gray-500 hover:text-brand-orange transition-colors p-1"
-                    title="Remove from cart"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
+                <span className="text-[17px] text-ink">{free ? 'Free' : <FormattedPrice price={price} />}</span>
+                <button
+                  onClick={() => removeFromCart(item.product.id)}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-ink"
+                  aria-label={`Remove ${item.product.title}`}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        {/* Order Summary panel (Right 1 col) */}
-        <div className="rounded-lg bg-brand-card border border-white/5 p-6 space-y-6 self-start">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white border-b border-white/5 pb-3">
-            Order Summary
-          </h2>
-
-          {/* Pricing calculations */}
-          <div className="space-y-2 text-xs text-gray-400">
-            <div className="flex justify-between">
-              <span>Subtotal:</span>
-              <span className="text-white"><FormattedPrice price={subtotal} /></span>
-            </div>
-
+        <aside className={`${panel} self-start lg:sticky lg:top-[calc(var(--nav)+24px)] lg:col-span-5`}>
+          <h2 className="display t-h3 text-ink">Order summary</h2>
+          <dl className="mt-6 space-y-3 text-[16px]">
+            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="text-ink"><FormattedPrice price={subtotal} /></dd></div>
             {coupon && (
-              <div className="flex justify-between text-brand-green font-semibold">
-                <span className="flex items-center">
-                  <Tag className="h-3 w-3 mr-1" />
-                  <span>Promo Code ({coupon.code}):</span>
-                </span>
-                <span>-<FormattedPrice price={discountAmount} /></span>
-              </div>
+              <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} /></dd></div>
             )}
+            <div className="flex justify-between"><dt className="text-muted">Tax (8%)</dt><dd className="text-ink"><FormattedPrice price={taxAmount} /></dd></div>
+            <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">Total</dt><dd className="text-ink"><FormattedPrice price={total} /></dd></div>
+          </dl>
 
-            <div className="flex justify-between">
-              <span>Sales Tax (8%):</span>
-              <span className="text-white"><FormattedPrice price={taxAmount} /></span>
-            </div>
-
-            <div className="flex justify-between border-t border-white/5 pt-3 text-sm font-bold">
-              <span className="text-white">Total:</span>
-              <span className="text-brand-green"><FormattedPrice price={total} /></span>
-            </div>
-          </div>
-
-          {/* Coupon input form */}
-          <div className="pt-2 border-t border-white/5">
+          <div className="mt-6">
             {coupon ? (
-              <div className="flex items-center justify-between rounded bg-brand-green/10 border border-brand-green/20 px-3 py-2 text-xs text-brand-green">
-                <div className="flex items-center space-x-1.5">
-                  <Tag className="h-3.5 w-3.5" />
-                  <span>Promo Applied: <strong className="uppercase">{coupon.code}</strong></span>
-                </div>
-                <button onClick={removeCoupon} className="text-brand-orange hover:text-white transition-colors">
-                  <X className="h-4 w-4" />
-                </button>
+              <div className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-[15px]">
+                <span className="text-ink">Code <strong className="font-medium">{coupon.code}</strong> applied</span>
+                <button onClick={removeCoupon} className="link text-muted">Remove</button>
               </div>
             ) : (
-              <form onSubmit={handleApplyCouponSubmit} className="flex relative">
-                <input
-                  type="text"
-                  placeholder="Coupon code (e.g. BUFFY20)"
-                  value={couponInput}
-                  onChange={(e) => setCouponInput(e.target.value)}
-                  className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-xs text-white focus:border-brand-green focus:outline-none uppercase"
-                />
-                <button
-                  type="submit"
-                  disabled={applying}
-                  className="absolute right-1 top-1 bottom-1 rounded bg-brand-green px-3 text-[10px] font-bold text-black uppercase hover:bg-opacity-90 disabled:opacity-50"
-                >
-                  Apply
-                </button>
+              <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                <label className="sr-only" htmlFor="coupon">Discount code</label>
+                <input id="coupon" placeholder="Discount code" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} className={`${field} uppercase`} />
+                <button type="submit" disabled={applying} className="btn btn--secondary shrink-0">{applying ? 'Checking' : 'Apply'}</button>
               </form>
             )}
-            {couponError && <p className="text-[10px] text-brand-orange font-semibold mt-1.5">{couponError}</p>}
+            {couponError && <p className="mt-2 text-[15px] text-accent" role="alert">{couponError}</p>}
           </div>
 
-          {/* Proceed button */}
-          <button
-            onClick={handleProceed}
-            className="w-full rounded bg-brand-green py-3 text-xs font-black uppercase text-black tracking-wider shadow-md hover:bg-opacity-90 flex items-center justify-center space-x-2"
-          >
-            <span>Proceed to Checkout</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+          <Link href="/checkout" className="btn btn--primary mt-8 w-full">Go to checkout</Link>
+          <p className="mt-4 text-center text-[15px] text-muted">UPI, cards, netbanking or PayPal</p>
+        </aside>
       </div>
     </div>
   );

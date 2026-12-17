@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import GoogleSignIn from '@/components/google-sign-in';
+import { afterSignIn } from '@/lib/ui';
 
 const field =
   'h-12 w-full rounded-xl border border-line bg-surface px-4 text-[16px] text-ink placeholder:text-muted focus:border-ink/40 focus:outline-none';
@@ -25,7 +26,7 @@ export default function RegisterPage() {
     setError('');
     const res = await register(fullName, email, password);
     setLoading(false);
-    if (res.success) router.push('/dashboard');
+    if (res.success) router.push(afterSignIn());
     else setError(res.error || 'We could not create the account. Check the details.');
   };
 

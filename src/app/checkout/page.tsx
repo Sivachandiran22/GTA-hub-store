@@ -7,13 +7,12 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { BRAND } from '@/lib/brand';
 import { useCurrency } from '@/context/CurrencyContext';
-import { CreditCard, ShieldCheck, ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { field, label, panel } from '@/lib/ui';
 import FormattedPrice from '@/components/formatted-price';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, coupon, clearCart, subtotal, discountAmount, taxAmount, total } = useCart();
+  const { cart, coupon, clearCart, subtotal, discountAmount, taxAmount, total, isLoaded } = useCart();
   const { user, isAuthenticated, token, loading: authLoading } = useAuth();
   const { formatIn } = useCurrency();
 
@@ -59,10 +58,10 @@ export default function CheckoutPage() {
 
   // Redirect if cart is empty and order is not yet successful
   useEffect(() => {
-    if (cart.length === 0 && !orderSuccess) {
+    if (isLoaded && cart.length === 0 && !orderSuccess) {
       router.push('/cart');
     }
-  }, [cart, orderSuccess, router]);
+  }, [cart, orderSuccess, router, isLoaded]);
 
   // Load which automatic providers are available and pre-select the best one.
   useEffect(() => {
@@ -92,7 +91,10 @@ export default function CheckoutPage() {
       setSuccessDetails(data);
       setOrderSuccess(true);
       clearCart();
-      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#e8394d', '#efefef', '#8c8c8c'] });
+      // loaded only when an order succeeds, so it never slows the checkout page
+      import('canvas-confetti').then(({ default: confetti }) =>
+        confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#e8394d', '#efefef', '#8c8c8c'] }),
+      );
     },
     [clearCart]
   );
@@ -242,11 +244,10 @@ export default function CheckoutPage() {
     }
   };
 
-  if (authLoading || (!isAuthenticated && !orderSuccess)) {
+  if (authLoading || !isLoaded || (!isAuthenticated && !orderSuccess)) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-20 text-center text-xs text-gray-500 uppercase tracking-widest">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-brand-green border-t-transparent mb-4"></div>
-        <div>Verifying security protocols...</div>
+      <div className="wrap flex min-h-[calc(100svh-var(--nav))] items-center justify-center text-muted" role="status">
+        Loading checkout
       </div>
     );
   }
@@ -254,350 +255,208 @@ export default function CheckoutPage() {
   if (orderSuccess && successDetails) {
     const isPending = successDetails.status === 'PENDING';
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-8 relative overflow-hidden">
-        
-        <div className="rounded-2xl bg-brand-card/90 border border-brand-green/30 p-8 backdrop-blur-md space-y-6">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-green/10 text-brand-green">
-            <CheckCircle2 className="h-10 w-10" />
-          </div>
-          
-          <div className="space-y-4">
-            <div className={`py-4 border-y ${isPending ? 'border-brand-orange/20' : 'border-brand-green/20'} bg-black/60 my-2 relative overflow-hidden`}>
-              <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${isPending ? 'bg-brand-orange' : 'bg-brand-green'}`} />
-              <div className={`absolute right-0 top-0 bottom-0 w-1.5 ${isPending ? 'bg-brand-orange' : 'bg-brand-green'}`} />
-              <h1 className={`gta-mission-passed text-2xl sm:text-3xl font-black uppercase tracking-widest text-center ${isPending ? 'text-brand-orange text-shadow-orange' : 'text-brand-green'}`}>
-                {isPending ? 'PENDING APPROVAL' : 'PAYMENT PASSED'}
-              </h1>
-            </div>
-            <p className="text-xs text-gray-400 mt-2">
-              {isPending 
-                ? 'Your order reference has been submitted. Our team will verify the payment shortly.' 
-                : 'Your order has been paid. Digital assets are ready to use.'}
-            </p>
-          </div>
+      <div className="wrap flex min-h-[calc(100svh-var(--nav))] items-center py-16">
+        <div className="mx-auto w-full max-w-[640px]">
+          <p className="t-label text-accent">{isPending ? 'Payment sent for checking' : 'Payment received'}</p>
+          <h1 className="display t-h2 mt-4 text-ink">{isPending ? 'We are checking your payment' : 'Your files are ready'}</h1>
+          <p className="t-lead mt-4 text-muted">
+            {isPending
+              ? 'We match your reference against the payment, usually within 5 to 15 minutes. Your files then appear in your account.'
+              : 'Download them below. They stay in your account, so you can download them again any time.'}
+          </p>
 
-          <div className="rounded bg-black/50 border border-white/5 p-4 text-xs text-gray-400 space-y-2.5 text-left font-mono">
-            <div className="flex justify-between border-b border-white/5 pb-2 text-[10px] text-gray-500">
-              <span>Receipt details:</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Order ID:</span>
-              <span className="text-white font-bold">{successDetails.orderNumber}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Paid Amount:</span>
-              <span className="text-brand-green font-bold"><FormattedPrice price={successDetails.netAmount} /></span>
-            </div>
-            <div className="flex justify-between">
-              <span>Verification Status:</span>
-              <span className={`${isPending ? 'text-brand-orange animate-pulse' : 'text-brand-green'} uppercase font-bold`}>
-                {isPending ? 'Pending Approval (5-15 mins)' : 'Instant Download'}
-              </span>
-            </div>
-          </div>
+          <dl className={`${panel} mt-10 space-y-3 text-[16px]`}>
+            <div className="flex justify-between gap-4"><dt className="text-muted">Order</dt><dd className="text-ink">{successDetails.orderNumber}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-muted">Amount</dt><dd className="text-ink"><FormattedPrice price={successDetails.netAmount} /></dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-muted">Status</dt><dd className="text-ink">{isPending ? 'Waiting for approval' : 'Paid'}</dd></div>
+          </dl>
 
-          {/* Downloads links list (Only if paid/instantly completed) */}
-          {!isPending && successDetails.downloads && successDetails.downloads.length > 0 ? (
-            <div className="space-y-3 text-left">
-              <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">Your Digital Assets:</span>
-              <div className="space-y-2">
-                {successDetails.downloads.map((dl: any, idx) => (
-                  <div key={idx} className="flex items-center justify-between rounded bg-white/5 border border-white/5 px-3 py-2.5 text-xs">
-                    <span className="text-white font-bold truncate max-w-[280px]">{dl.title}</span>
-                    <a
-                      href={`/api/downloads/${dl.token}`}
-                      className="rounded bg-brand-green px-3 py-1 text-[10px] font-black uppercase text-black hover:bg-opacity-90 transition-colors"
-                    >
-                      Download ZIP
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : isPending ? (
-            <div className="rounded bg-brand-orange/10 border border-brand-orange/20 p-4 text-xs text-brand-orange text-left leading-relaxed">
-              💡 **Next Steps**: We will review the submitted payment reference. Once confirmed, you will find your assets directly under the **Digital Product Library** inside your Account Dashboard. You can close this window now.
-            </div>
-          ) : null}
+          {!isPending && successDetails.downloads?.length > 0 && (
+            <ul className="mt-8 divide-y divide-line border-y border-line">
+              {successDetails.downloads.map((dl) => (
+                <li key={dl.token} className="flex items-center justify-between gap-4 py-4">
+                  <span className="truncate text-[17px] text-ink">{dl.title}</span>
+                  <a href={`/api/downloads/${dl.token}`} className="btn btn--primary shrink-0">Download</a>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <div className="pt-4 border-t border-white/5 grid grid-cols-2 gap-4">
-            <Link
-              href="/dashboard"
-              className="rounded bg-brand-orange py-3 text-xs font-black uppercase text-black tracking-wider hover:bg-opacity-95 transition-all flex items-center justify-center"
-            >
-              Account Dashboard
-            </Link>
-            <Link
-              href="/shop"
-              className="rounded border border-white/10 bg-transparent py-3 text-xs font-black uppercase text-gray-300 hover:bg-white/5 transition-all flex items-center justify-center"
-            >
-              Keep Shopping
-            </Link>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link href="/dashboard" className="btn btn--secondary">Open your account</Link>
+            <Link href="/shop" className="link inline-flex h-11 items-center px-2">Keep shopping</Link>
           </div>
         </div>
       </div>
     );
   }
 
+  const methods = [
+    ...(payConfig?.razorpay ? [{ id: 'RAZORPAY', name: 'UPI, cards, netbanking', note: 'Instant, India' }] : []),
+    ...(payConfig?.paypal ? [{ id: 'PAYPAL', name: 'PayPal or card', note: 'Instant, worldwide' }] : []),
+    { id: 'UPI', name: 'UPI by hand', note: 'Checked in 5 to 15 min' },
+    { id: 'USDT', name: 'USDT (TRC-20)', note: 'Checked in 5 to 15 min' },
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-      <div>
-        <Link href="/cart" className="inline-flex items-center space-x-1.5 text-xs text-gray-400 hover:text-white uppercase transition-colors">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Shopping Cart</span>
-        </Link>
-        <h1 className="font-display text-2xl font-black uppercase text-white tracking-wider mt-4">
-          Checkout Modules
-        </h1>
-        <p className="text-xs text-gray-500 mt-1">Provide payment details to process digital delivery</p>
-      </div>
+    <div className="wrap py-12 lg:py-16">
+      <Link href="/cart" className="link text-[15px] text-muted">Back to cart</Link>
+      <h1 className="display t-h2 mt-4 text-ink">Checkout</h1>
+      <p className="mt-3 text-muted">Your files unlock in your account once the payment clears.</p>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Billing details form (Left 2 cols) */}
-        <form onSubmit={handleCheckoutSubmit} className="lg:col-span-2 space-y-6">
-          <div className="rounded-lg bg-brand-card/75 border border-white/5 p-6 space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-white flex items-center space-x-2 border-b border-white/5 pb-3">
-              <CreditCard className="h-4 w-4 text-brand-green" />
-              <span>Payment</span>
-            </h2>
-
-            {/* Form details */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Cardholder Name</label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded bg-black/60 border border-white/10 px-3.5 py-2.5 text-xs text-white focus:border-brand-green focus:outline-none"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded bg-black/60 border border-white/10 px-3.5 py-2.5 text-xs text-white focus:border-brand-green focus:outline-none"
-                />
-              </div>
+      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-6">
+        <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-10 lg:col-span-7">
+          <fieldset>
+            <legend className="display t-h3 text-ink">Your details</legend>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <label className="block">
+                <span className={label}>Name</span>
+                <input type="text" required autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={field} />
+              </label>
+              <label className="block">
+                <span className={label}>Email</span>
+                <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+              </label>
             </div>
+          </fieldset>
 
-            {total === 0 ? (
-              <div className="rounded-lg border border-brand-green/20 bg-brand-green/5 p-5 text-xs text-gray-300 space-y-2">
-                <div className="flex items-center space-x-2 text-brand-green font-bold uppercase tracking-wider">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>Free Access Granted</span>
-                </div>
-                <p className="leading-relaxed">All items in your shopping cart are free. No credit card, UPI scan, or transaction references are required to complete this order.</p>
-              </div>
-            ) : (
-              <>
-                {/* Payment Method Selector */}
-                <div className="space-y-2.5">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Select Payment Method</label>
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      ...(payConfig?.razorpay ? [{ id: 'RAZORPAY', name: 'UPI / Cards / Netbanking', note: 'Instant · India' }] : []),
-                      ...(payConfig?.paypal ? [{ id: 'PAYPAL', name: 'PayPal / Card', note: 'Instant · Worldwide' }] : []),
-                      { id: 'UPI', name: 'UPI QR (manual)', note: 'Approved in 5–15 min' },
-                      { id: 'USDT', name: 'USDT / Binance', note: 'Approved in 5–15 min' },
-                    ].map((method) => (
-                      <button
-                        key={method.id}
-                        type="button"
-                        onClick={() => {
-                          setPaymentMethod(method.id);
-                          setRefNo('');
-                        }}
-                        className={`rounded border p-3 text-center transition-all ${
-                          paymentMethod === method.id
-                            ? 'border-brand-green bg-brand-green/10 text-brand-green font-bold'
-                            : 'border-white/5 bg-black/30 text-gray-400 hover:border-white/10 hover:text-white'
-                        }`}
-                      >
-                        <span className="block text-[10px] uppercase font-bold tracking-wider">{method.name}</span>
-                        <span className="block text-[9px] font-normal normal-case text-gray-500 mt-0.5">{method.note}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Automatic payments */}
-                {(paymentMethod === 'RAZORPAY' || paymentMethod === 'PAYPAL') && (
-                  <div className="pt-3 border-t border-white/5">
-                    <div className="flex items-start gap-3 rounded-lg bg-brand-green/5 border border-brand-green/10 p-4 text-xs">
-                      <Lock className="h-4 w-4 text-brand-green flex-shrink-0 mt-0.5" />
-                      <div className="space-y-1.5">
-                        {paymentMethod === 'RAZORPAY' ? (
-                          <>
-                            <p className="font-bold text-white uppercase">Pay securely with Razorpay</p>
-                            <p className="text-white">You pay: <span className="text-brand-green font-black text-sm">{formatIn(total, 'INR')}</span> <span className="text-gray-500">(charged in INR)</span></p>
-                            <p className="text-gray-400 leading-relaxed">UPI apps, debit/credit cards, netbanking and wallets. Downloads unlock the moment your payment goes through.</p>
-                            {payConfig?.razorpay?.testMode && <p className="text-[10px] font-bold uppercase text-brand-orange">Test mode: no real money is taken</p>}
-                          </>
-                        ) : (
-                          <>
-                            <p className="font-bold text-white uppercase">Pay securely with PayPal</p>
-                            <p className="text-white">You pay: <span className="text-brand-green font-black text-sm">${total.toFixed(2)} USD</span></p>
-                            <p className="text-gray-400 leading-relaxed">Use your PayPal balance or any debit/credit card, no account needed. Downloads unlock the moment your payment goes through.</p>
-                            {payConfig?.paypal?.testMode && <p className="text-[10px] font-bold uppercase text-brand-orange">Test mode (sandbox): no real money is taken</p>}
-                          </>
-                        )}
-                        <p className="text-[10px] text-gray-500">Card and bank details are entered on the provider&apos;s secure page; {BRAND.name} never sees them.</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* UPI QR Payment Detail Block */}
-                {paymentMethod === 'UPI' && (
-                  <div className="space-y-5 pt-3 border-t border-white/5">
-                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-brand-green/5 border border-brand-green/10 rounded-lg p-4">
-                      {/* Real QR code image */}
-                      <div className="flex-shrink-0 flex h-28 w-28 items-center justify-center rounded bg-white p-1">
-                        <img src="/images/upi_qr.png" alt="UPI QR Code" className="h-26 w-26 object-contain rounded" />
-                      </div>
-                      <div className="space-y-2 text-xs">
-                        <p className="font-bold text-white uppercase">Scan QR to pay via UPI</p>
-                        <p className="text-white">Amount to pay: <span className="text-brand-green font-black text-sm">{formatIn(total, "INR")}</span></p>
-                        <p className="text-gray-400 font-mono">UPI ID: <span className="text-brand-green font-bold">{BRAND.upiId}</span></p>
-                        <p className="text-gray-400 font-mono">Name: <span className="text-white">SIVACHANDIRAN</span></p>
-                        <p className="text-[10px] text-gray-500 leading-relaxed">Please open GPay, PhonePe, Paytm, or BHIM, scan the QR code (or enter the UPI ID), and transfer the exact due amount.</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-brand-orange flex items-center space-x-1">
-                        <span>12-Digit UPI UTR Reference Number (Required)</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. 340918721642"
-                        pattern="[0-9]{12}"
-                        title="Please enter the exact 12-digit numeric UPI Transaction UTR ID"
-                        value={refNo}
-                        onChange={(e) => setRefNo(e.target.value.replace(/[^0-9]/g, ''))}
-                        className="w-full rounded bg-black/60 border border-white/10 px-3.5 py-2.5 text-xs text-white focus:border-brand-orange focus:outline-none font-mono"
-                      />
-                      <p className="text-[10px] text-gray-500 mt-1">Provide the UTR reference number from your receipt to automate confirmation matching.</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* USDT QR Payment Detail Block */}
-                {paymentMethod === 'USDT' && (
-                  <div className="space-y-5 pt-3 border-t border-white/5">
-                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-brand-orange/5 border border-brand-orange/10 rounded-lg p-4">
-                      {/* Real Binance QR code image */}
-                      <div className="flex-shrink-0 flex h-28 w-28 items-center justify-center rounded bg-white p-1">
-                        <img src="/images/binance_qr.jpg" alt="Binance USDT QR Code" className="h-26 w-26 object-contain rounded" />
-                      </div>
-                      <div className="space-y-2 text-xs">
-                        <p className="font-bold text-white uppercase">USDT wallet transfer (TRC-20)</p>
-                        <p className="text-white">Amount to send: <span className="text-brand-orange font-black text-sm">{total.toFixed(2)} USDT</span></p>
-                        <p className="text-gray-400 font-mono text-[10px]">TRC20: <span className="text-brand-orange font-bold break-all">TBdhe3wiv1MrX3MFc1TouEcASzLzaRNzm6</span></p>
-                        <p className="text-[10px] text-gray-500 leading-relaxed">Ensure you transfer via Tron Network (TRC20). Transfer the exact USD equivalent to avoid verification delays.</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase tracking-wider text-brand-orange flex items-center space-x-1">
-                        <span>USDT Blockchain Transaction Hash / TxID (Required)</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. 7f98e102f... (64-character hash)"
-                        value={refNo}
-                        onChange={(e) => setRefNo(e.target.value.trim())}
-                        className="w-full rounded bg-black/60 border border-white/10 px-3.5 py-2.5 text-xs text-white focus:border-brand-orange focus:outline-none font-mono"
-                      />
-                      <p className="text-[10px] text-gray-500 mt-1">Provide the 64-character Transaction Hash (TxID) to verify your transfer on the Tron blockchain explorer.</p>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </form>
-
-        {/* Order review side summary (Right 1 col) */}
-        <div className="rounded-lg bg-brand-card border border-white/5 p-6 space-y-6 self-start">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white border-b border-white/5 pb-3">
-            Review Order
-          </h2>
-
-          <div className="space-y-3 max-h-40 overflow-y-auto pr-1">
-            {cart.map((item) => (
-              <div key={item.product.id} className="flex justify-between items-center text-xs">
-                <span className="text-gray-300 font-bold truncate max-w-[150px]">{item.product.title}</span>
-                <span className="text-white font-semibold">
-                  {item.product.isFree || item.product.price === 0 ? (
-                    <span className="text-brand-green uppercase font-black">Free</span>
-                  ) : (
-                    <FormattedPrice price={item.product.salePrice !== null ? item.product.salePrice : item.product.price} />
-                  )}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* Pricing calculations details */}
-          <div className="space-y-2 text-xs text-gray-400 border-t border-white/5 pt-4">
-            <div className="flex justify-between">
-              <span>Subtotal:</span>
-              <span className="text-white"><FormattedPrice price={subtotal} /></span>
-            </div>
-            {coupon && (
-              <div className="flex justify-between text-brand-green font-semibold">
-                <span>Coupon Discount ({coupon.code}):</span>
-                <span>-<FormattedPrice price={discountAmount} /></span>
-              </div>
-            )}
-            <div className="flex justify-between">
-              <span>Sales Tax (8%):</span>
-              <span className="text-white"><FormattedPrice price={taxAmount} /></span>
-            </div>
-            <div className="flex justify-between pt-3 border-t border-white/5 text-sm font-black">
-              <span className="text-white">Amount Due:</span>
-              <span className="text-brand-green"><FormattedPrice price={total} /></span>
-            </div>
-          </div>
-
-          {error && <p className="text-xs font-bold text-brand-orange">{error}</p>}
-
-          {paymentMethod === 'PAYPAL' && total > 0 ? (
-            <div className={submitting ? 'pointer-events-none opacity-50' : ''}>
-              <div ref={paypalBoxRef} className="min-h-[50px] rounded bg-white/95 p-2" />
+          {total === 0 ? (
+            <div className={panel}>
+              <h2 className="display t-h3 text-ink">Nothing to pay</h2>
+              <p className="mt-3 text-muted">Everything in your cart is free. Claim it and the files go straight to your account.</p>
             </div>
           ) : (
-            <button
-              onClick={handleCheckoutSubmit}
-              disabled={submitting}
-              className="w-full rounded bg-brand-green py-3.5 text-xs font-black uppercase text-black tracking-wider shadow-md hover:bg-opacity-90 disabled:opacity-50 transition-all flex items-center justify-center space-x-1.5"
-            >
-              {submitting ? (
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"></span>
-              ) : (
-                <>
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>
-                    {total === 0
-                      ? 'Claim Free Downloads'
-                      : paymentMethod === 'RAZORPAY'
-                      ? `Pay ${formatIn(total, 'INR')}`
-                      : 'Submit Payment Reference'}
-                  </span>
-                </>
+            <fieldset>
+              <legend className="display t-h3 text-ink">How you pay</legend>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
+                {methods.map((m) => {
+                  const on = paymentMethod === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => {
+                        setPaymentMethod(m.id);
+                        setRefNo('');
+                      }}
+                      className={`rounded-xl border px-5 py-4 text-left transition-colors ${on ? 'border-ink bg-raised' : 'border-line bg-surface hover:border-ink/40'}`}
+                    >
+                      <span className="block text-[16px] text-ink">{m.name}</span>
+                      <span className="mt-1 block text-[14px] text-muted">{m.note}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(paymentMethod === 'RAZORPAY' || paymentMethod === 'PAYPAL') && (
+                <div className={`${panel} mt-6`}>
+                  {paymentMethod === 'RAZORPAY' ? (
+                    <>
+                      <p className="text-[20px] text-ink">You pay {formatIn(total, 'INR')}</p>
+                      <p className="mt-2 text-muted">Charged in rupees through Razorpay: UPI apps, cards, netbanking and wallets.</p>
+                      {payConfig?.razorpay?.testMode && <p className="mt-3 text-accent">Test mode: no real money is taken.</p>}
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[20px] text-ink">You pay ${total.toFixed(2)} USD</p>
+                      <p className="mt-2 text-muted">Through PayPal, with your balance or any card. No PayPal account needed.</p>
+                      {payConfig?.paypal?.testMode && <p className="mt-3 text-accent">Test mode (sandbox): no real money is taken.</p>}
+                    </>
+                  )}
+                  <p className="mt-4 text-[15px] text-muted">You enter card and bank details on the provider&apos;s own page. {BRAND.name} never sees them.</p>
+                </div>
               )}
-            </button>
+
+              {paymentMethod === 'UPI' && (
+                <div className={`${panel} mt-6 space-y-6`}>
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                    <img src="/images/upi_qr.png" alt="UPI QR code" width={144} height={144} className="h-36 w-36 shrink-0 rounded-lg bg-white object-contain p-2" />
+                    <div className="space-y-1 text-[16px]">
+                      <p className="text-[20px] text-ink">Pay {formatIn(total, 'INR')}</p>
+                      <p className="text-muted">UPI ID <span className="text-ink">{BRAND.upiId}</span></p>
+                      <p className="text-muted">Name <span className="text-ink">SIVACHANDIRAN</span></p>
+                      <p className="pt-2 text-[15px] text-muted">Scan with GPay, PhonePe, Paytm or BHIM and send the exact amount.</p>
+                    </div>
+                  </div>
+                  <label className="block">
+                    <span className={label}>12-digit UTR number from your receipt</span>
+                    <input
+                      type="text" required inputMode="numeric" pattern="[0-9]{12}" placeholder="340918721642"
+                      title="The 12-digit UTR number from your UPI receipt"
+                      value={refNo} onChange={(e) => setRefNo(e.target.value.replace(/[^0-9]/g, ''))}
+                      className={`${field} font-mono`}
+                    />
+                  </label>
+                </div>
+              )}
+
+              {paymentMethod === 'USDT' && (
+                <div className={`${panel} mt-6 space-y-6`}>
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                    <img src="/images/binance_qr.jpg" alt="USDT wallet QR code" width={144} height={144} className="h-36 w-36 shrink-0 rounded-lg bg-white object-contain p-2" />
+                    <div className="min-w-0 space-y-1 text-[16px]">
+                      <p className="text-[20px] text-ink">Send {total.toFixed(2)} USDT</p>
+                      <p className="text-muted">On the Tron network (TRC-20) to</p>
+                      <p className="break-all font-mono text-[14px] text-ink">TBdhe3wiv1MrX3MFc1TouEcASzLzaRNzm6</p>
+                    </div>
+                  </div>
+                  <label className="block">
+                    <span className={label}>Transaction hash (TxID)</span>
+                    <input
+                      type="text" required placeholder="64-character hash"
+                      value={refNo} onChange={(e) => setRefNo(e.target.value.trim())}
+                      className={`${field} font-mono`}
+                    />
+                  </label>
+                </div>
+              )}
+            </fieldset>
           )}
-        </div>
+        </form>
+
+        <aside className={`${panel} self-start lg:sticky lg:top-[calc(var(--nav)+24px)] lg:col-span-5`}>
+          <h2 className="display t-h3 text-ink">Your order</h2>
+          <ul className="mt-6 space-y-3 text-[16px]">
+            {cart.map((item) => (
+              <li key={item.product.id} className="flex justify-between gap-4">
+                <span className="truncate text-ink">{item.product.title}</span>
+                <span className="shrink-0 text-ink">
+                  {item.product.isFree || item.product.price === 0 ? 'Free' : <FormattedPrice price={item.product.salePrice ?? item.product.price} />}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-6 space-y-3 border-t border-line pt-6 text-[16px]">
+            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="text-ink"><FormattedPrice price={subtotal} /></dd></div>
+            {coupon && (
+              <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} /></dd></div>
+            )}
+            <div className="flex justify-between"><dt className="text-muted">Tax (8%)</dt><dd className="text-ink"><FormattedPrice price={taxAmount} /></dd></div>
+            <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">To pay</dt><dd className="text-ink"><FormattedPrice price={total} /></dd></div>
+          </dl>
+
+          {error && <p className="mt-6 text-accent" role="alert">{error}</p>}
+
+          <div className="mt-8">
+            {paymentMethod === 'PAYPAL' && total > 0 ? (
+              <div className={submitting ? 'pointer-events-none opacity-50' : ''}>
+                <div ref={paypalBoxRef} className="min-h-[50px] rounded-xl bg-white p-3" style={{ colorScheme: 'light' }} />
+              </div>
+            ) : (
+              <button type="submit" form="checkout-form" disabled={submitting} className="btn btn--primary w-full">
+                {submitting
+                  ? 'Working'
+                  : total === 0
+                  ? 'Claim your free files'
+                  : paymentMethod === 'RAZORPAY'
+                  ? `Pay ${formatIn(total, 'INR')}`
+                  : 'Send payment reference'}
+              </button>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );
