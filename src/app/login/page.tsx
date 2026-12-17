@@ -47,6 +47,7 @@ export default function LoginPage() {
           <label className="block">
             <span className="t-label mb-2 block text-muted">Password</span>
             <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
+            <Link href="/forgot-password" className="link mt-2 inline-block text-[15px]">Forgot password?</Link>
           </label>
           {error && <p className="text-accent" role="alert">{error}</p>}
           <button type="submit" disabled={loading} className="btn btn--primary w-full">

@@ -25,6 +25,7 @@ model User {
   supportTickets    SupportTicket[]
   chatMessages      ChatMessage[]
   customOrders      CustomOrder[]
+  passwordResets    PasswordReset[]
 }
 
 model Category {
@@ -231,4 +232,17 @@ model PortfolioItem {
   sortOrder   Int      @default(0)
   isVisible   Boolean  @default(true)
   createdAt   DateTime @default(now())
+}
+
+/// One-time links for "Forgot password". Only a SHA-256 hash of the token is stored.
+model PasswordReset {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
