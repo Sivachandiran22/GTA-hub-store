@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useCurrency } from '@/context/CurrencyContext';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { GAMES, ENGINES, ASSET_SEGMENT } from '@/lib/catalog';
@@ -81,10 +82,38 @@ export default function AdminDashboard() {
   const [formSlug, setFormSlug] = useState('');
   const [formShortDesc, setFormShortDesc] = useState('');
   const [formLongDesc, setFormLongDesc] = useState('');
-  const [formPrice, setFormPrice] = useState('19.99');
+  const [formPrice, setFormPrice] = useState('');
   const [formSalePrice, setFormSalePrice] = useState('');
   const [formPriceInr, setFormPriceInr] = useState('');
   const [formSalePriceInr, setFormSalePriceInr] = useState('');
+  // USD and INR price boxes fill each other: typing one fills its partner when the partner
+  // is empty or was filled automatically. A box the admin types in is never overwritten.
+  const { inrRate } = useCurrency();
+  const autoFilledRef = useRef<Set<string>>(new Set());
+  const linkedPriceChange = (
+    value: string,
+    setSelf: (v: string) => void,
+    selfKey: string,
+    partnerValue: string,
+    setPartner: (v: string) => void,
+    partnerKey: string,
+    convert: (n: number) => string
+  ) => {
+    setSelf(value);
+    const auto = autoFilledRef.current;
+    auto.delete(selfKey);
+    if (partnerValue !== '' && !auto.has(partnerKey)) return;
+    const n = parseFloat(value);
+    if (value !== '' && Number.isFinite(n) && n > 0) {
+      setPartner(convert(n));
+      auto.add(partnerKey);
+    } else if (auto.has(partnerKey)) {
+      setPartner('');
+      auto.delete(partnerKey);
+    }
+  };
+  const usdToInr = (n: number) => String(Math.round(n * inrRate));
+  const inrToUsd = (n: number) => (n / inrRate).toFixed(2);
   const [formCategory, setFormCategory] = useState('');
   const [formThumbnail, setFormThumbnail] = useState('/images/products/vehicle-default.jpg');
   const [formVersion, setFormVersion] = useState('1.0.0');
@@ -288,6 +317,7 @@ export default function AdminDashboard() {
     setFormPrice(isFree ? '0.00' : p.price.toString());
     setFormSalePrice(isFree ? '' : (p.salePrice ? p.salePrice.toString() : ''));
     setFormPriceInr(isFree || !p.priceInr ? '' : String(p.priceInr));
+    autoFilledRef.current.clear();
     setFormSalePriceInr(isFree || !p.salePriceInr ? '' : String(p.salePriceInr));
     setFormCategory(p.categoryId);
     setFormThumbnail(p.thumbnailUrl || '/images/products/vehicle-default.jpg');
@@ -313,7 +343,7 @@ export default function AdminDashboard() {
     setFormSlug('');
     setFormShortDesc('');
     setFormLongDesc('');
-    setFormPrice('19.99');
+    setFormPrice('');
     setFormSalePrice('');
     setFormPriceInr('');
     setFormSalePriceInr('');
@@ -397,7 +427,7 @@ export default function AdminDashboard() {
         setFormSlug('');
         setFormShortDesc('');
         setFormLongDesc('');
-        setFormPrice('19.99');
+        setFormPrice('');
         setFormSalePrice('');
         setFormPriceInr('');
         setFormSalePriceInr('');
@@ -879,7 +909,7 @@ export default function AdminDashboard() {
       setFormSlug('');
       setFormShortDesc('');
       setFormLongDesc('');
-      setFormPrice('19.99');
+      setFormPrice('');
       setFormSalePrice('');
       setFormPriceInr('');
       setFormSalePriceInr('');
@@ -1369,9 +1399,9 @@ export default function AdminDashboard() {
                       step="1"
                       min="1"
                       disabled={formIsFree}
-                      placeholder={formIsFree ? 'Free Item' : 'Blank = convert from USD'}
+                      placeholder={formIsFree ? 'Free Item' : 'Fills from the USD price'}
                       value={formIsFree ? '' : formPriceInr}
-                      onChange={(e) => setFormPriceInr(e.target.value)}
+                      onChange={(e) => linkedPriceChange(e.target.value, setFormPriceInr, 'priceInr', formPrice, setFormPrice, 'price', inrToUsd)}
                       className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none disabled:opacity-50"
                     />
                   </div>
@@ -1381,15 +1411,15 @@ export default function AdminDashboard() {
                       type="number"
                       step="1"
                       min="1"
-                      disabled={formIsFree || !formSalePrice}
-                      placeholder={formIsFree ? 'Free Item' : !formSalePrice ? 'Set a USD sale price first' : 'Blank = convert from USD'}
-                      value={formIsFree || !formSalePrice ? '' : formSalePriceInr}
-                      onChange={(e) => setFormSalePriceInr(e.target.value)}
+                      disabled={formIsFree}
+                      placeholder={formIsFree ? 'Free Item' : 'Leave blank if no discount'}
+                      value={formIsFree ? '' : formSalePriceInr}
+                      onChange={(e) => linkedPriceChange(e.target.value, setFormSalePriceInr, 'salePriceInr', formSalePrice, setFormSalePrice, 'salePrice', inrToUsd)}
                       className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none disabled:opacity-50"
                     />
                   </div>
                   <p className="sm:col-span-2 self-end pb-2.5 text-[12px] text-gray-400">
-                    Indian buyers see and pay these rupee prices. Leave blank to use the USD price converted at today&apos;s rate. Coupons apply to both.
+                    Type a price in either currency and the empty box fills in at today&apos;s rate (1 USD = ₹{Math.round(inrRate * 100) / 100}). Change any box to set your own amount. Indian buyers see and pay the rupee prices.
                   </p>
                 </div>
 
@@ -1403,7 +1433,7 @@ export default function AdminDashboard() {
                       required
                       disabled={formIsFree}
                       value={formPrice}
-                      onChange={(e) => setFormPrice(e.target.value)}
+                      onChange={(e) => linkedPriceChange(e.target.value, setFormPrice, 'price', formPriceInr, setFormPriceInr, 'priceInr', usdToInr)}
                       className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none disabled:opacity-50"
                     />
                   </div>
@@ -1416,7 +1446,7 @@ export default function AdminDashboard() {
                       disabled={formIsFree}
                       placeholder={formIsFree ? 'Free Item (No Sale Price)' : 'Leave blank if no discount'}
                       value={formIsFree ? '' : formSalePrice}
-                      onChange={(e) => setFormSalePrice(e.target.value)}
+                      onChange={(e) => linkedPriceChange(e.target.value, setFormSalePrice, 'salePrice', formSalePriceInr, setFormSalePriceInr, 'salePriceInr', usdToInr)}
                       className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none disabled:opacity-50"
                     />
                   </div>
