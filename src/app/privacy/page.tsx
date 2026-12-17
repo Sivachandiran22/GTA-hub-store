@@ -42,11 +42,12 @@ export default function PrivacyPage() {
           <li>To take payment and prevent fraud.</li>
           <li>To answer support requests and quote custom orders.</li>
           <li>To keep the shop secure and working.</li>
+          <li>To email you now and then about new mods and deals. Every such email has an unsubscribe link; order receipts and password emails still arrive after you unsubscribe.</li>
         </ul>
       </section>
       <section>
         <h2>Who else sees it</h2>
-        <p>Only the services that run the shop for us: Vercel (hosting and page counts), our database host, Cloudflare (file storage), Resend (order emails), Razorpay and PayPal (payments), and Google (Google sign-in if you choose it, and adverts). Each only gets what it needs for its part. We will share data with authorities only if the law requires it.</p>
+        <p>Only the services that run the shop for us: Vercel (hosting and page counts), our database host, Cloudflare (file storage), Resend (order and news emails), Razorpay and PayPal (payments), and Google (Google sign-in if you choose it, and adverts). Each only gets what it needs for its part. We will share data with authorities only if the law requires it.</p>
       </section>
       <section>
         <h2>How long we keep it</h2>

@@ -19,12 +19,14 @@ model User {
   googleId          String?
   twoFactorEnabled  Boolean         @default(false)
   twoFactorSecret   String?
+  marketingOptOut   Boolean         @default(false) // true after they click Unsubscribe in a marketing email
   orders            Order[]
   reviews           Review[]
   downloadTokens    DownloadToken[]
   supportTickets    SupportTicket[]
   chatMessages      ChatMessage[]
   customOrders      CustomOrder[]
+  passwordResets    PasswordReset[]
 }
 
 model Category {
@@ -230,5 +232,30 @@ model PortfolioItem {
   testimonial String?
   sortOrder   Int      @default(0)
   isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+/// One-time links for "Forgot password". Only a SHA-256 hash of the token is stored.
+model PasswordReset {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// A marketing email sent from Admin → Marketing (kept as a history).
+model MarketingCampaign {
+  id          String   @id @default(uuid())
+  subject     String
+  message     String
+  productIds  String[] @default([])
+  sentCount   Int      @default(0)
+  failedCount Int      @default(0)
+  sentBy      String
   createdAt   DateTime @default(now())
 }
