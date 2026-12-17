@@ -13,7 +13,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of service" updated="17 December 2026">
       <section>
-        <p>{BRAND.name} is a brand of {BRAND.operator}, a proprietorship of {BRAND.proprietor}, based in {BRAND.location}. These terms apply when you use {BRAND.name} or buy from it. By creating an account or placing an order, you agree to them.</p>
+        <p>These terms apply when you use {BRAND.name} or buy from it. By creating an account or placing an order, you agree to them.</p>
       </section>
       <section>
         <h2>Your account</h2>

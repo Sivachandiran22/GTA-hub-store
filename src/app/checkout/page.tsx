@@ -376,7 +376,6 @@ export default function CheckoutPage() {
                     <div className="space-y-1 text-[16px]">
                       <p className="text-[20px] text-ink">Pay {formatIn(total, 'INR')}</p>
                       <p className="text-muted">UPI ID <span className="text-ink">{BRAND.upiId}</span></p>
-                      <p className="text-muted">Name <span className="text-ink">SIVACHANDIRAN</span></p>
                       <p className="pt-2 text-[15px] text-muted">Scan with GPay, PhonePe, Paytm or BHIM and send the exact amount.</p>
                     </div>
                   </div>

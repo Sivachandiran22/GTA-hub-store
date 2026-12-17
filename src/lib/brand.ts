@@ -17,10 +17,6 @@ export const BRAND = {
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'vasigaming2k23@gmail.com',
   upiId: 'vasigaming@upi',
   orderPrefix: 'BFY',
-  // The registered business behind the brand (GST: proprietorship). Shown on the site for payment-provider checks.
-  operator: 'Rajeshwari Store',
-  proprietor: 'Veerakesari Siva Chandiran',
-  location: 'Neyveli, Tamil Nadu, India',
 } as const;
 
 /** The main action: the same words in the nav, the hero and the footer, and nowhere else as a filled button. */
