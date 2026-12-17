@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import FormattedPrice from '@/components/formatted-price';
 import { GAMES } from '@/lib/catalog';
-import { ASSET_TYPES, statusClasses, statusLabel } from '@/lib/custom-orders';
+import { ASSET_TYPES, statusLabel } from '@/lib/custom-orders';
 import { BRAND } from '@/lib/brand';
-import { Wand2, ClipboardList, Send, CheckCircle2, MessageSquare, Clock, Sparkles } from 'lucide-react';
+import { area, field, label } from '@/lib/ui';
 
 interface CustomOrder {
   id: string;
@@ -26,14 +26,11 @@ interface CustomOrder {
 }
 
 const STEPS = [
-  { icon: ClipboardList, title: 'Tell us what you need', text: 'Describe the mod or model, add reference links and your budget.' },
-  { icon: MessageSquare, title: 'Get a quote', text: 'We reply with a price and timeline, usually within 24 hours.' },
-  { icon: Wand2, title: 'We build it', text: 'Accept the quote and we start work, with updates here.' },
-  { icon: CheckCircle2, title: 'Delivered', text: 'You get game-ready files and free fixes for issues we cause.' },
+  { title: 'Tell us what you need', text: 'Describe the mod or model, add reference links and your budget.' },
+  { title: 'Get a quote', text: 'We reply with a price and timeline, usually within 24 hours.' },
+  { title: 'We build it', text: 'Accept the quote and we start work, with updates here.' },
+  { title: 'Delivered', text: 'You get game-ready files and free fixes for issues we cause.' },
 ];
-
-const inputClass =
-  'w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-xs text-white focus:border-brand-green focus:outline-none';
 
 export default function CustomOrdersPage() {
   const { isAuthenticated, token, loading: authLoading } = useAuth();
@@ -104,154 +101,120 @@ export default function CustomOrdersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-12">
-      {/* Hero */}
-      <section className="text-center space-y-3">
-        <span className="inline-flex items-center space-x-1.5 rounded-full bg-brand-green/10 border border-brand-green/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-green">
-          <Sparkles className="h-3 w-3" />
-          <span>Made to order</span>
-        </span>
-        <h1 className="font-display text-3xl font-black uppercase text-white tracking-wide">Custom Orders</h1>
-        <p className="mx-auto max-w-2xl text-sm text-gray-400 leading-relaxed">
-          Need a vehicle, character, map, script or 3D model that doesn&apos;t exist yet? The {BRAND.name} team builds it for
-          GTA V, FiveM, other games, or any 3D engine.
-        </p>
+    <>
+      <section className="wrap grid gap-12 pt-16 pb-16 lg:grid-cols-12 lg:gap-6 lg:pt-24" data-enter>
+        <div className="lg:col-span-6">
+          <h1 className="display t-h1 text-ink">Custom mods and 3D models, built to your brief</h1>
+          <p className="t-lead mt-6 measure text-muted">
+            A vehicle, a character, a map or a model that does not exist yet. {BRAND.name} builds it for GTA V, FiveM, other games or any 3D engine. You get a quote, usually within a day.
+          </p>
+        </div>
+        <ol className="divide-y divide-line border-y border-line lg:col-span-5 lg:col-start-8">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="flex gap-5 py-5">
+              <span className="display w-6 shrink-0 text-[20px] text-accent">{i + 1}</span>
+              <div>
+                <p className="text-[17px] text-ink">{s.title}</p>
+                <p className="mt-1 text-muted">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* How it works */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map((s, i) => (
-          <div key={s.title} className="rounded-lg bg-brand-card/60 border border-white/5 p-5 space-y-2">
-            <div className="flex items-center space-x-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-green text-xs font-black text-black">{i + 1}</span>
-              <s.icon className="h-4 w-4 text-brand-green" />
-            </div>
-            <h3 className="font-display text-sm font-bold uppercase text-white">{s.title}</h3>
-            <p className="text-xs text-gray-400 leading-relaxed">{s.text}</p>
-          </div>
-        ))}
-      </section>
+      <section id="quote" className="screen--alt border-y border-line py-20">
+        <div className="wrap">
+          <h2 className="display t-h2 text-ink">Ask for a quote</h2>
 
-      {/* Form */}
-      <section className="rounded-lg bg-brand-card/60 border border-white/5 p-6 sm:p-8">
-        <h2 className="font-display text-lg font-black uppercase text-white mb-5">Request a quote</h2>
-
-        {authLoading ? (
-          <p className="text-xs text-gray-500">Loading…</p>
-        ) : !isAuthenticated ? (
-          <div className="text-center py-8 space-y-4">
-            <p className="text-sm text-gray-400">Log in or create a free account to send a request and track its progress.</p>
-            <div className="flex justify-center gap-3">
-              <Link href="/login" className="rounded bg-brand-green px-5 py-2.5 text-xs font-black uppercase text-black">
-                Log in
-              </Link>
-              <Link href="/register" className="rounded border border-white/10 px-5 py-2.5 text-xs font-black uppercase text-gray-300 hover:text-white">
-                Create account
-              </Link>
+          {authLoading ? (
+            <p className="mt-8 text-muted" role="status">Loading</p>
+          ) : !isAuthenticated ? (
+            <div className="mt-8 measure">
+              <p className="t-lead text-muted">Sign in or create a free account to send a request and follow it here.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/login?redirect=/custom-orders" className="btn btn--primary">Sign in</Link>
+                <Link href="/register?redirect=/custom-orders" className="btn btn--secondary">Create an account</Link>
+              </div>
             </div>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="md:col-span-2 space-y-1">
-              <label className="text-[10px] font-bold uppercase text-gray-400">Project title</label>
-              <input className={inputClass} required minLength={3} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Lifted police pickup with lightbar" />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-gray-400">Game / platform</label>
-              <select className={inputClass} value={game} onChange={(e) => setGame(e.target.value)}>
-                {GAMES.map((g) => (
-                  <option key={g.id} value={g.id}>{g.label}</option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-gray-400">What should we make?</label>
-              <select className={inputClass} value={assetType} onChange={(e) => setAssetType(e.target.value)}>
-                {ASSET_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-            <div className="md:col-span-2 space-y-1">
-              <label className="text-[10px] font-bold uppercase text-gray-400">Describe it</label>
-              <textarea className={`${inputClass} min-h-[130px]`} required minLength={20} maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Details, style, features, polygon budget, FiveM or single-player, file format…" />
-            </div>
-            <div className="md:col-span-2 space-y-1">
-              <label className="text-[10px] font-bold uppercase text-gray-400">Reference links (optional)</label>
-              <textarea className={`${inputClass} min-h-[60px]`} maxLength={2000} value={referenceLinks} onChange={(e) => setReferenceLinks(e.target.value)} placeholder="Images, videos or Sketchfab links — one per line" />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-gray-400">Budget in USD (optional)</label>
-              <input className={inputClass} type="number" min="1" step="1" value={budgetUsd} onChange={(e) => setBudgetUsd(e.target.value)} placeholder="e.g. 50" />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-gray-400">Needed by (optional)</label>
-              <input className={inputClass} type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-            </div>
-            {message && (
-              <p className={`md:col-span-2 text-xs font-bold ${message.ok ? 'text-brand-green' : 'text-red-400'}`}>{message.text}</p>
-            )}
-            <div className="md:col-span-2">
-              <button type="submit" disabled={submitting} className="inline-flex items-center space-x-2 rounded bg-brand-green px-6 py-3 text-xs font-black uppercase text-black tracking-wider hover:bg-opacity-90 disabled:opacity-50">
-                <Send className="h-3.5 w-3.5" />
-                <span>{submitting ? 'Sending…' : 'Send request'}</span>
-              </button>
-            </div>
-          </form>
-        )}
-      </section>
-
-      {/* My requests */}
-      {isAuthenticated && (
-        <section className="space-y-4">
-          <h2 className="font-display text-lg font-black uppercase text-white">My requests</h2>
-          {orders.length === 0 ? (
-            <p className="text-xs text-gray-500">No requests yet.</p>
           ) : (
-            <div className="space-y-3">
+            <form onSubmit={submit} className="mt-10 grid max-w-[880px] gap-5 md:grid-cols-2">
+              <label className="block md:col-span-2">
+                <span className={label}>Project name</span>
+                <input className={field} required minLength={3} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Lifted police pickup with a lightbar" />
+              </label>
+              <label className="block">
+                <span className={label}>Game or engine</span>
+                <select className={field} value={game} onChange={(e) => setGame(e.target.value)}>
+                  {GAMES.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className={label}>What we make</span>
+                <select className={field} value={assetType} onChange={(e) => setAssetType(e.target.value)}>
+                  {ASSET_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </label>
+              <label className="block md:col-span-2">
+                <span className={label}>Describe it</span>
+                <textarea className={area} required minLength={20} maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Style, features, polygon budget, FiveM or single player, file format" />
+              </label>
+              <label className="block md:col-span-2">
+                <span className={label}>Reference links, one per line (optional)</span>
+                <textarea className={`${area} min-h-[80px]`} maxLength={2000} value={referenceLinks} onChange={(e) => setReferenceLinks(e.target.value)} placeholder="Pictures, videos or Sketchfab links" />
+              </label>
+              <label className="block">
+                <span className={label}>Budget in US dollars (optional)</span>
+                <input className={field} type="number" min="1" step="1" inputMode="numeric" value={budgetUsd} onChange={(e) => setBudgetUsd(e.target.value)} placeholder="50" />
+              </label>
+              <label className="block">
+                <span className={label}>Needed by (optional)</span>
+                <input className={field} type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+              </label>
+              {message && <p className={`md:col-span-2 ${message.ok ? 'text-ink' : 'text-accent'}`} role="status">{message.text}</p>}
+              <div className="md:col-span-2">
+                <button type="submit" disabled={submitting} className="btn btn--primary">{submitting ? 'Sending' : 'Send the request'}</button>
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
+
+      {isAuthenticated && (
+        <section className="wrap py-20">
+          <h2 className="display t-h2 text-ink">Your requests</h2>
+          {orders.length === 0 ? (
+            <p className="mt-6 text-muted">Nothing yet. Requests you send show up here with our quote.</p>
+          ) : (
+            <ul className="mt-10 divide-y divide-line border-y border-line">
               {orders.map((o) => (
-                <div key={o.id} className="rounded-lg bg-brand-card/60 border border-white/5 p-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] font-mono text-gray-500">#{o.requestNumber} · {new Date(o.createdAt).toLocaleDateString()}</p>
-                      <h3 className="font-display text-sm font-bold text-white">{o.title}</h3>
-                      <p className="text-[11px] text-gray-400">{o.assetType} · {GAMES.find((g) => g.id === o.game)?.label ?? o.game}</p>
+                <li key={o.id} className="grid gap-4 py-6 md:grid-cols-12">
+                  <div className="md:col-span-7">
+                    <p className="text-[15px] text-muted">#{o.requestNumber} · {new Date(o.createdAt).toLocaleDateString()}</p>
+                    <h3 className="mt-1 text-[19px] text-ink">{o.title}</h3>
+                    <p className="mt-1 text-muted">{o.assetType} · {GAMES.find((g) => g.id === o.game)?.label ?? o.game}</p>
+                    {o.adminNote && <p className="mt-3 whitespace-pre-line border-l-2 border-line pl-4 text-ink/90">{o.adminNote}</p>}
+                    {o.deliveryNote && <p className="mt-3 whitespace-pre-line border-l-2 border-accent pl-4 text-ink/90">{o.deliveryNote}</p>}
+                    {o.status === 'ACCEPTED' && <p className="mt-3 text-muted">Thanks. We email you at your account address with payment details to start.</p>}
+                  </div>
+                  <div className="flex flex-col items-start gap-3 md:col-span-5 md:items-end">
+                    <span className="rounded-full border border-line px-3 py-1 text-[14px] text-ink">{statusLabel(o.status)}</span>
+                    {o.quoteUsd !== null && <p className="text-[20px] text-ink">Quote <FormattedPrice price={o.quoteUsd} /></p>}
+                    {o.status === 'NEW' && <p className="text-muted">Waiting for our quote</p>}
+                    <div className="flex gap-2">
+                      {o.status === 'QUOTED' && (
+                        <button onClick={() => act(o.id, 'accept')} disabled={busyId === o.id} className="btn btn--primary">Accept the quote</button>
+                      )}
+                      {['NEW', 'QUOTED'].includes(o.status) && (
+                        <button onClick={() => act(o.id, 'cancel')} disabled={busyId === o.id} className="btn btn--secondary">Cancel</button>
+                      )}
                     </div>
-                    <span className={`rounded border px-2.5 py-1 text-[10px] font-bold uppercase ${statusClasses(o.status)}`}>{statusLabel(o.status)}</span>
                   </div>
-
-                  {o.quoteUsd !== null && (
-                    <p className="text-xs text-gray-300">
-                      Quote: <span className="font-black text-brand-green"><FormattedPrice price={o.quoteUsd} /></span>
-                    </p>
-                  )}
-                  {o.adminNote && <p className="text-xs text-gray-400 whitespace-pre-line border-l-2 border-brand-green/40 pl-3">{o.adminNote}</p>}
-                  {o.deliveryNote && <p className="text-xs text-emerald-300 whitespace-pre-line border-l-2 border-emerald-400/40 pl-3">{o.deliveryNote}</p>}
-                  {o.status === 'NEW' && (
-                    <p className="flex items-center space-x-1 text-[11px] text-gray-500"><Clock className="h-3 w-3" /><span>Waiting for our quote.</span></p>
-                  )}
-
-                  <div className="flex gap-2">
-                    {o.status === 'QUOTED' && (
-                      <button onClick={() => act(o.id, 'accept')} disabled={busyId === o.id} className="rounded bg-brand-green px-4 py-2 text-[10px] font-black uppercase text-black disabled:opacity-50">
-                        Accept quote
-                      </button>
-                    )}
-                    {['NEW', 'QUOTED'].includes(o.status) && (
-                      <button onClick={() => act(o.id, 'cancel')} disabled={busyId === o.id} className="rounded border border-white/10 px-4 py-2 text-[10px] font-black uppercase text-gray-400 hover:text-white disabled:opacity-50">
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                  {o.status === 'ACCEPTED' && (
-                    <p className="text-[11px] text-gray-400">Thanks! We&apos;ll contact you at your account email with payment details to start work.</p>
-                  )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       )}
-    </div>
+    </>
   );
 }
