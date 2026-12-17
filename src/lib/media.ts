@@ -32,6 +32,8 @@ export const productCardSelect = {
   shortDescription: true,
   price: true,
   salePrice: true,
+  priceInr: true,
+  salePriceInr: true,
   isFree: true,
   isFeatured: true,
   rating: true,

@@ -44,6 +44,8 @@ model Product {
   longDescription    String
   price              Float
   salePrice          Float?
+  priceInr           Float?
+  salePriceInr       Float?
   model3dUrl         String?
   categoryId         String
   category           Category         @relation(fields: [categoryId], references: [id])

@@ -257,11 +257,11 @@ export default function ProductView({
             <p className="mt-8 display text-ink" style={{ fontSize: 36 }}>
               {product.isFree ? 'Free' : onSale ? (
                 <>
-                  <span className="text-accent"><FormattedPrice price={product.salePrice as number} /></span>{' '}
-                  <span className="text-[20px] text-muted line-through"><FormattedPrice price={product.price} /></span>
+                  <span className="text-accent"><FormattedPrice price={product.salePrice as number} inr={product.salePriceInr} /></span>{' '}
+                  <span className="text-[20px] text-muted line-through"><FormattedPrice price={product.price} inr={product.priceInr} /></span>
                 </>
               ) : (
-                <FormattedPrice price={product.price} />
+                <FormattedPrice price={product.price} inr={product.priceInr} />
               )}
             </p>
 
@@ -387,7 +387,7 @@ export default function ProductView({
                     </span>
                     <span className="min-w-0">
                       <span className="block text-ink line-clamp-2 group-hover:underline underline-offset-4">{p.title}</span>
-                      <span className="mt-1 block text-[15px] text-muted">{p.isFree ? 'Free' : <FormattedPrice price={p.salePrice ?? p.price} />}</span>
+                      <span className="mt-1 block text-[15px] text-muted">{p.isFree ? 'Free' : <FormattedPrice price={p.salePrice ?? p.price} inr={p.salePrice != null ? p.salePriceInr : p.priceInr} />}</span>
                     </span>
                   </Link>
                 </li>

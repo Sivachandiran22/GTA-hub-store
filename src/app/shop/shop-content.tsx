@@ -20,6 +20,8 @@ interface ProductType {
   slug: string;
   price: number;
   salePrice: number | null;
+  priceInr?: number | null;
+  salePriceInr?: number | null;
   thumbnailUrl: string;
   downloadsCount: number;
   rating: number;

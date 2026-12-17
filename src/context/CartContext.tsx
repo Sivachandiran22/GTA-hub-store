@@ -1,6 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useCurrency } from '@/context/CurrencyContext';
+import { itemPriceInr } from '@/lib/currency';
 
 export interface Product {
   id: string;
@@ -8,6 +10,9 @@ export interface Product {
   slug: string;
   price: number;
   salePrice: number | null;
+  /** The admin's own rupee prices; when empty, INR is converted from USD. */
+  priceInr?: number | null;
+  salePriceInr?: number | null;
   thumbnailUrl: string;
   category: { name: string; slug: string };
   downloadSize?: string;
@@ -42,6 +47,10 @@ interface CartContextType {
   discountAmount: number;
   taxAmount: number;
   total: number;
+  /** The same amounts in rupees, using the admin's INR prices where set (what Razorpay charges). */
+  subtotalInr: number;
+  discountInr: number;
+  totalInr: number;
   /** True once the saved cart has been read from this browser. */
   isLoaded: boolean;
 }
@@ -53,6 +62,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const { inrRate } = useCurrency();
 
   // Load cart from localStorage
   useEffect(() => {
@@ -184,6 +194,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const taxAmount = 0; // no tax is added; see TAX_RATE in src/lib/pricing.ts
   const total = subtotal - discountAmount + taxAmount;
 
+  const subtotalInr = cart.reduce((sum, item) => sum + itemPriceInr(item.product, inrRate), 0);
+  const discountInr = coupon ? (subtotalInr * coupon.discountPercentage) / 100 : 0;
+  const totalInr = Math.round((subtotalInr - discountInr) * 100) / 100;
+
   return (
     <CartContext.Provider
       value={{
@@ -202,6 +216,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         discountAmount,
         taxAmount,
         total,
+        subtotalInr,
+        discountInr,
+        totalInr,
       }}
     >
       {children}

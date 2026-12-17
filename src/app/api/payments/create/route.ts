@@ -24,17 +24,19 @@ export async function POST(request: Request) {
     const pp = provider === 'PAYPAL' ? getPaypalConfig() : null;
     if (!rzp && !pp) return NextResponse.json({ message: 'This payment method is not available yet.' }, { status: 503 });
 
-    const priced = await priceCart(productIdList, couponCode);
+    const rates = rzp ? await getUsdRates() : null;
+    const priced = await priceCart(productIdList, couponCode, rates?.INR);
     if ('error' in priced) return NextResponse.json({ message: priced.error }, { status: priced.status });
-    const { products, discountAmount, taxAmount, totalAmount } = priced;
+    const { products, discountAmount, taxAmount, totalAmount, totalInr } = priced;
     if (totalAmount <= 0) return NextResponse.json({ message: 'Free orders do not need payment.' }, { status: 400 });
 
     let paidAmount = totalAmount;
     let paidCurrency = 'USD';
     if (rzp) {
-      const rates = await getUsdRates();
-      paidAmount = Math.round(totalAmount * rates.INR * 100) / 100; // rupees, 2 decimals
+      // Rupees, 2 decimals: the admin's INR prices where set, else converted from USD.
+      paidAmount = totalInr ?? 0;
       paidCurrency = 'INR';
+      if (paidAmount < 1) return NextResponse.json({ message: 'The rupee amount is too small to charge.' }, { status: 400 });
     }
 
     const order = await prisma.order.create({

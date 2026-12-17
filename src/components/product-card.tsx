@@ -59,11 +59,11 @@ export default function ProductCard({ product }: ProductCardProps) {
               'Free'
             ) : onSale ? (
               <>
-                <span className="text-accent"><FormattedPrice price={product.salePrice as number} /></span>{' '}
-                <span className="text-muted line-through"><FormattedPrice price={product.price} /></span>
+                <span className="text-accent"><FormattedPrice price={product.salePrice as number} inr={product.salePriceInr} /></span>{' '}
+                <span className="text-muted line-through"><FormattedPrice price={product.price} inr={product.priceInr} /></span>
               </>
             ) : (
-              <FormattedPrice price={product.price} />
+              <FormattedPrice price={product.price} inr={product.priceInr} />
             )}
           </p>
         </div>
