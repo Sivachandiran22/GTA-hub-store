@@ -61,7 +61,7 @@ export function servePicture(raw: string | null | undefined, versioned: boolean)
     ? `public, max-age=${YEAR}, s-maxage=${YEAR}, immutable`
     : 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800';
 
-  const data = /^data:([\w.+-]+\/[\w.+-]+)(;[^,]*)?,(.*)$/s.exec(raw);
+  const data = /^data:([\w.+-]+\/[\w.+-]+)(;[^,]*)?,([\s\S]*)$/.exec(raw);
   if (data) {
     const [, type, params = '', body] = data;
     if (!type.startsWith('image/') && !type.startsWith('video/')) return new Response('Not found', { status: 404 });

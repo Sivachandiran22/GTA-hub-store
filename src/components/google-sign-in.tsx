@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { afterSignIn } from '@/lib/ui';
 
 type GoogleId = {
   accounts: {
@@ -59,7 +60,7 @@ export default function GoogleSignIn({ text = 'continue_with', redirectTo = '/da
             setError('');
             const { loginWithGoogle: signIn, router: r, redirectTo: to } = done.current;
             const res = await signIn(credential);
-            if (res.success) r.push(to);
+            if (res.success) r.push(afterSignIn(to));
             else setError(res.error || 'Google sign-in failed');
           },
         });

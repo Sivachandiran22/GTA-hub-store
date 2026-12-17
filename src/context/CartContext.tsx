@@ -42,6 +42,8 @@ interface CartContextType {
   discountAmount: number;
   taxAmount: number;
   total: number;
+  /** True once the saved cart has been read from this browser. */
+  isLoaded: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -185,6 +187,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   return (
     <CartContext.Provider
       value={{
+        isLoaded,
         cart,
         coupon,
         couponError,
