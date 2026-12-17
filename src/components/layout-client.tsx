@@ -209,6 +209,8 @@ function Footer() {
         { name: 'Contact', href: '/contact' },
         { name: 'Your account', href: '/dashboard' },
         { name: 'Questions', href: '/#faq' },
+        { name: 'Privacy', href: '/privacy' },
+        { name: 'Terms', href: '/terms' },
       ],
     },
   ];
