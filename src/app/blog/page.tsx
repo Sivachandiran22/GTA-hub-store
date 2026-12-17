@@ -19,6 +19,7 @@ interface BlogPostType {
 export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPostType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [broken, setBroken] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     fetch('/api/blogs')
@@ -49,18 +50,18 @@ export default function BlogPage() {
         <div className="mt-14 grid gap-x-6 gap-y-14 md:grid-cols-2">
           {posts.map((post) => (
             <article key={post.id} className="flex flex-col">
-              {post.imageUrl && (
+              {post.imageUrl && !broken[post.id] && (
                 <div className="photo aspect-video rounded-2xl">
                   <img
                     src={post.imageUrl}
                     alt=""
                     loading="lazy"
-                    onError={(e) => ((e.target as HTMLImageElement).style.visibility = 'hidden')}
+                    onError={() => setBroken((b) => ({ ...b, [post.id]: true }))}
                   />
                 </div>
               )}
               <p className="mt-5 text-[15px] text-muted">
-                {post.category} · {new Date(post.publishedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {post.author}
+                {post.category} · {new Date(post.publishedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {/gta ?hub/i.test(post.author) ? BRAND.name : post.author}
               </p>
               <h2 className="display t-h3 mt-2 text-ink">{post.title}</h2>
               <details className="group mt-3">
