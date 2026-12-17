@@ -890,7 +890,7 @@ export default function AdminDashboard() {
             Home
           </a>
           <a href="/admin/custom-orders" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
-            Custom Orders
+            Custom orders
           </a>
           <a href="/admin/portfolio" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
             Portfolio
@@ -1031,7 +1031,7 @@ export default function AdminDashboard() {
                           <span className="font-bold text-white">${o.amount.toFixed(2)}</span>
                           <span className={`rounded px-2 py-0.5 text-[11px] font-bold ${
                             o.status === 'COMPLETED'
-                              ? 'bg-brand-green/10 text-brand-green'
+                              ? 'bg-emerald-500/10 text-emerald-400'
                               : o.status === 'CANCELLED'
                               ? 'bg-red-500/10 text-red-400'
                               : 'bg-brand-orange/15 text-brand-orange'
@@ -1096,7 +1096,7 @@ export default function AdminDashboard() {
                             <p className="text-xs text-gray-500">{p.category} · {p.price > 0 ? `$${p.price.toFixed(2)}` : 'Free'}</p>
                           </td>
                           <td className="p-4 text-right tabular-nums">{(p.views ?? 0).toLocaleString()}</td>
-                          <td className="p-4 text-right tabular-nums font-bold text-brand-green">{p.customers ?? 0}</td>
+                          <td className="p-4 text-right tabular-nums font-bold text-white">{p.customers ?? 0}</td>
                           <td className="p-4 text-right tabular-nums">{p.downloads}</td>
                         </tr>
                       ))}
