@@ -212,7 +212,7 @@ export default function ShopContent() {
               <button onClick={() => updateQueries({ category: 'all' })} className={option(activeCategory === 'all')}>
                 Everything
               </button>
-              {categories.map((cat) => (
+              {categories.filter((cat) => cat._count.products > 0 || activeCategory === cat.slug).map((cat) => (
                 <button key={cat.id} onClick={() => updateQueries({ category: cat.slug })} className={option(activeCategory === cat.slug)}>
                   <span>{cat.name}</span>
                   <span className="text-[15px] text-muted">{cat._count.products}</span>
