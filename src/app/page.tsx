@@ -93,7 +93,7 @@ export default async function HomePage() {
     },
     {
       q: 'Can I get a refund?',
-      a: 'Downloads are final, but if something will not run we help you set it up by email until it does. If we cannot fix it, we refund you.',
+      a: 'No. Once payment is complete and the files are in your account, the sale is final. If something will not run, email us and we help you set it up or send a fixed version.',
     },
   ];
 

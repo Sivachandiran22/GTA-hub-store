@@ -33,7 +33,8 @@ export default function TermsPage() {
       </section>
       <section>
         <h2>Refunds</h2>
-        <p>Because downloads are delivered at once, sales are generally final. If a file is broken, missing or not as described and we cannot fix it, we will refund you. Contact us within 14 days of purchase.</p>
+        <p>All sales are final. Once your payment is complete and the files are delivered to your account, there are no refunds or cancellations.</p>
+        <p>If you paid but did not receive your files, contact us and we will deliver them or refund the payment. If a file does not work, contact us and we will help you install it or send a fixed version.</p>
       </section>
       <section>
         <h2>Games and trademarks</h2>
