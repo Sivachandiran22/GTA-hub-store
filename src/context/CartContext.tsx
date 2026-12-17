@@ -13,6 +13,7 @@ export interface Product {
   downloadSize?: string;
   version?: string;
   game?: string;
+  engines?: string[];
   model3dUrl?: string | null;
   isFree?: boolean;
 }
@@ -41,6 +42,8 @@ interface CartContextType {
   discountAmount: number;
   taxAmount: number;
   total: number;
+  /** True once the saved cart has been read from this browser. */
+  isLoaded: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -68,6 +71,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                     price: isFreeProduct ? 0 : item.product.price,
                     salePrice: isFreeProduct ? null : item.product.salePrice,
                     isFree: isFreeProduct || false,
+                    // carts saved before /media held the whole picture as text
+                    thumbnailUrl:
+                      typeof item.product.thumbnailUrl === 'string' && item.product.thumbnailUrl.startsWith('data:')
+                        ? `/media/product/${item.product.id}`
+                        : item.product.thumbnailUrl,
                   },
                 };
               }
@@ -173,12 +181,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, 0);
 
   const discountAmount = coupon ? (subtotal * coupon.discountPercentage) / 100 : 0;
-  const taxAmount = (subtotal - discountAmount) * 0.08; // 8% sales tax simulation
+  const taxAmount = 0; // no tax is added; see TAX_RATE in src/lib/pricing.ts
   const total = subtotal - discountAmount + taxAmount;
 
   return (
     <CartContext.Provider
       value={{
+        isLoaded,
         cart,
         coupon,
         couponError,

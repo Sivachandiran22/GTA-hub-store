@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Calendar, User, BookOpen } from 'lucide-react';
+import { BRAND } from '@/lib/brand';
 
 interface BlogPostType {
   id: string;
@@ -15,100 +15,73 @@ interface BlogPostType {
   publishedAt: string;
 }
 
+/** Install guides: each guide opens in place, so nothing links to a page that does not exist. */
 export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPostType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [broken, setBroken] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const res = await fetch('/api/blogs');
-        const data = await res.json();
-        if (res.ok) {
-          setPosts(data.posts || []);
-        }
-      } catch (err) {
-        console.error('Failed to fetch blog posts', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPosts();
+    fetch('/api/blogs')
+      .then((r) => (r.ok ? r.json() : { posts: [] }))
+      .then((d) => setPosts(d.posts || []))
+      .catch(() => setPosts([]))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-      {/* Header title */}
-      <div>
-        <h1 className="font-display text-2xl font-black uppercase text-white tracking-wider flex items-center space-x-2">
-          <BookOpen className="h-6 w-6 text-brand-green" />
-          <span>Guides & Tutorials</span>
-        </h1>
-        <p className="text-xs text-gray-500 mt-1">
-          Learn how to install peds, configure handling physics, and optimize your FiveM servers.
-        </p>
-      </div>
+    <div className="wrap py-16 lg:py-24">
+      <h1 className="display t-h1 text-ink max-w-[16ch]">Install guides</h1>
+      <p className="t-lead mt-6 text-muted measure">
+        How to install peds, props and maps on FiveM and single player, and how to get our 3D models into your engine.
+      </p>
 
       {loading ? (
-        <div className="text-center py-12 text-xs text-gray-500 uppercase tracking-widest animate-pulse">
-          Loading tutorials...
+        <div className="mt-14 grid gap-10 md:grid-cols-2" aria-busy="true">
+          {[0, 1].map((i) => (
+            <div key={i}>
+              <div className="aspect-video rounded-2xl bg-surface" />
+              <div className="mt-5 h-6 w-2/3 rounded bg-surface" />
+              <div className="mt-3 h-4 w-1/2 rounded bg-surface" />
+            </div>
+          ))}
         </div>
       ) : posts.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="mt-14 grid gap-x-6 gap-y-14 md:grid-cols-2">
           {posts.map((post) => (
-            <article
-              key={post.id}
-              className="flex flex-col rounded-lg bg-brand-card/70 border border-white/5 overflow-hidden group hover:border-brand-green/20 transition-all duration-300"
-            >
-              {/* Cover image */}
-              <div className="aspect-video w-full overflow-hidden bg-gray-900 relative">
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
-                <img
-                  src={post.imageUrl || ''}
-                  alt={post.title}
-                  className="h-full w-full object-cover group-hover:scale-102 transition-transform duration-500"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop';
-                  }}
-                />
-                <span className="absolute bottom-4 left-4 rounded bg-brand-orange px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider z-20">
-                  {post.category}
-                </span>
-              </div>
-
-              {/* Content */}
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-3 text-[10px] text-gray-500">
-                    <span className="flex items-center space-x-1">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
-                    </span>
-                    <span className="flex items-center space-x-1">
-                      <User className="h-3.5 w-3.5" />
-                      <span>{post.author}</span>
-                    </span>
-                  </div>
-                  <h2 className="font-display text-base font-bold text-white group-hover:text-brand-green transition-colors leading-snug">
-                    {post.title}
-                  </h2>
-                  <p className="text-xs text-gray-400 leading-relaxed line-clamp-3">
-                    {post.content}
-                  </p>
+            <article key={post.id} className="flex flex-col">
+              {post.imageUrl && !broken[post.id] && (
+                <div className="photo aspect-video rounded-2xl">
+                  <img
+                    src={post.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    onError={() => setBroken((b) => ({ ...b, [post.id]: true }))}
+                  />
                 </div>
-
-                <div className="pt-4 border-t border-white/5">
-                  <span className="text-xs font-bold text-brand-green group-hover:underline flex items-center space-x-1 cursor-pointer">
-                    <span>Read Tutorial</span>
-                    <span>→</span>
-                  </span>
-                </div>
-              </div>
+              )}
+              <p className="mt-5 text-[15px] text-muted">
+                {post.category} · {new Date(post.publishedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {/gta ?hub/i.test(post.author) ? BRAND.name : post.author}
+              </p>
+              <h2 className="display t-h3 mt-2 text-ink">{post.title}</h2>
+              <details className="group mt-3">
+                <summary className="cursor-pointer list-none text-muted [&::-webkit-details-marker]:hidden">
+                  <span className="line-clamp-3 group-open:hidden">{post.content}</span>
+                  <span className="link mt-3 inline-block text-ink group-open:hidden">Read the guide</span>
+                  <span className="link hidden text-ink group-open:inline-block">Close the guide</span>
+                </summary>
+                <div className="mt-4 whitespace-pre-line text-ink/90 measure">{post.content}</div>
+              </details>
             </article>
           ))}
         </div>
       ) : (
-        <p className="text-xs text-gray-500 italic py-12 text-center">No tutorials posted yet.</p>
+        <div className="mt-14 rounded-2xl border border-line bg-surface p-8 sm:p-10">
+          <h2 className="display t-h3 text-ink">Guides are on the way</h2>
+          <p className="mt-3 text-muted measure">
+            Every download already has install notes inside. Stuck on one? <Link href="/contact" className="link">Contact {BRAND.name}</Link> and we walk you through it.
+          </p>
+        </div>
       )}
     </div>
   );

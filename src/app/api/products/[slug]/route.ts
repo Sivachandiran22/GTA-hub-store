@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/jwt';
 import { toPublicProduct } from '@/lib/public-product';
+import { galleryImage, productImage, publicImage } from '@/lib/media';
+import { ENGINE_IDS } from '@/lib/catalog';
 import prisma from '@/lib/db';
 
 export async function GET(
@@ -40,7 +42,21 @@ export async function GET(
     }
 
     const isAdmin = (await requireAdmin(request)) !== null;
-    return NextResponse.json({ product: isAdmin ? product : toPublicProduct(product) });
+    if (isAdmin) {
+      return NextResponse.json({ product }, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
+
+    // Shoppers get short /media picture URLs instead of the stored picture data.
+    const pub = toPublicProduct(product);
+    const body = {
+      ...pub,
+      thumbnailUrl: publicImage(product.thumbnailUrl, productImage(product)),
+      gallery: product.gallery.map((g) => ({ ...g, imageUrl: publicImage(g.imageUrl, galleryImage(g, product.updatedAt)) })),
+    };
+    const cache = request.headers.has('authorization')
+      ? 'private, no-store'
+      : 'public, max-age=0, s-maxage=30, stale-while-revalidate=600';
+    return NextResponse.json({ product: body }, { headers: { 'Cache-Control': cache } });
   } catch (err) {
     console.error('Single product API error:', err);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
@@ -125,6 +141,7 @@ export async function PATCH(
     if (body.isFree !== undefined) data.isFree = !!body.isFree;
     if (body.isVisible !== undefined) data.isVisible = !!body.isVisible;
     if (body.game !== undefined) data.game = body.game;
+    if (Array.isArray(body.engines)) data.engines = body.engines.filter((v: unknown) => typeof v === 'string' && ENGINE_IDS.includes(v as string));
     if (body.zipUrl !== undefined) data.zipUrl = body.zipUrl;
 
     const willBeFree = data.isFree !== undefined

@@ -100,13 +100,13 @@ export async function GET(
                 // Intercept quota or access errors on initial resolution
                 if (htmlText.includes('Quota exceeded') || htmlText.includes('too many users')) {
                   return new Response(
-                    'Error: The download quota for this Google Drive file has been exceeded. Please contact support at vasigaming2k23@gmail.com to request a direct download mirror link.',
+                    'Error: The download quota for this Google Drive file has been exceeded. Please contact support to request a direct download mirror link.',
                     { status: 429, headers: { 'Content-Type': 'text/plain' } }
                   );
                 }
                 if (htmlText.includes('Access Denied') || htmlText.includes('sign in') || htmlText.includes('authorization')) {
                   return new Response(
-                    'Error: Access restricted on Google Drive. The file sharing permissions must be set to "Anyone with the link" by the owner. Please contact support at vasigaming2k23@gmail.com.',
+                    'Error: Access restricted on Google Drive. The file sharing permissions must be set to "Anyone with the link" by the owner. Please contact support.',
                     { status: 403, headers: { 'Content-Type': 'text/plain' } }
                   );
                 }

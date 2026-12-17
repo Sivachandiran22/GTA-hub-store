@@ -38,6 +38,11 @@ export async function POST(
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
 
+    // Only manual payments carry a user-entered reference.
+    if (!['UPI', 'USDT'].includes(order.paymentMethod)) {
+      return NextResponse.json({ message: 'This order was paid automatically and has no reference to edit.' }, { status: 400 });
+    }
+
     // 4. Update order details. If it was CANCELLED/denied, set it back to PENDING review.
     const newStatus = order.status === 'COMPLETED' ? 'COMPLETED' : 'PENDING';
 
