@@ -19,6 +19,7 @@ model User {
   googleId          String?
   twoFactorEnabled  Boolean         @default(false)
   twoFactorSecret   String?
+  marketingOptOut   Boolean         @default(false) // true after they click Unsubscribe in a marketing email
   orders            Order[]
   reviews           Review[]
   downloadTokens    DownloadToken[]
@@ -245,4 +246,16 @@ model PasswordReset {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// A marketing email sent from Admin → Marketing (kept as a history).
+model MarketingCampaign {
+  id          String   @id @default(uuid())
+  subject     String
+  message     String
+  productIds  String[] @default([])
+  sentCount   Int      @default(0)
+  failedCount Int      @default(0)
+  sentBy      String
+  createdAt   DateTime @default(now())
 }

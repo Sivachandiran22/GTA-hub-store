@@ -63,6 +63,10 @@ export default function RegisterPage() {
           </button>
         </form>
 
+        <p className="mt-6 text-[15px] text-muted">
+          We may email you now and then about new mods and deals. Every email has an unsubscribe link.
+        </p>
+
         <p className="mt-8 text-muted">
           Already have one? <Link href="/login" className="link">Sign in</Link>
         </p>
