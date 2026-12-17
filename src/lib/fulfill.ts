@@ -1,6 +1,7 @@
 import prisma from '@/lib/db';
 import { newDownloadToken } from '@/lib/tokens';
 import { notifyAdmins } from '@/lib/notifications';
+import { sendOrderConfirmation } from '@/lib/email';
 
 const DOWNLOAD_HOURS = 6;
 
@@ -37,6 +38,10 @@ export async function fulfillOrder(
     }
     return true;
   });
+
+  if (completed) {
+    await sendOrderConfirmation(orderId);
+  }
 
   if (completed && payment) {
     const order = await prisma.order.findUnique({

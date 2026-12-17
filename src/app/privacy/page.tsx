@@ -46,7 +46,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Who else sees it</h2>
-        <p>Only the services that run the shop for us: Vercel (hosting and page counts), our database host, Cloudflare (file storage), Razorpay and PayPal (payments), and Google (Google sign-in if you choose it, and adverts). Each only gets what it needs for its part. We will share data with authorities only if the law requires it.</p>
+        <p>Only the services that run the shop for us: Vercel (hosting and page counts), our database host, Cloudflare (file storage), Resend (order emails), Razorpay and PayPal (payments), and Google (Google sign-in if you choose it, and adverts). Each only gets what it needs for its part. We will share data with authorities only if the law requires it.</p>
       </section>
       <section>
         <h2>How long we keep it</h2>
