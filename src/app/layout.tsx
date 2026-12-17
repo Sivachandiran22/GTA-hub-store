@@ -5,6 +5,9 @@ import LayoutClient from "@/components/layout-client";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND } from "@/lib/brand";
+import { adsenseClient } from "@/lib/adsense";
+
+const adClient = adsenseClient();
 
 // Archivo, variable in weight and width: the display set wide at 110%, the text at 100%.
 const archivo = Archivo({
@@ -31,6 +34,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title, description: BRAND.description },
   robots: { index: true, follow: true },
+  // Lets Google AdSense confirm this site belongs to the account.
+  ...(adClient ? { other: { "google-adsense-account": adClient } } : {}),
 };
 
 export const viewport: Viewport = {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { requireAdmin } from '@/lib/jwt';
+import { syncAllProductDownloads, totalDownloadClicks, uniqueDownloaders } from '@/lib/stats';
 
 export async function GET(request: Request) {
   try {
@@ -9,56 +10,88 @@ export async function GET(request: Request) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
 
-    // Aggregate statistics
-    const totalOrders = await prisma.order.count({ where: { status: 'COMPLETED' } });
-    const orders = await prisma.order.findMany({ where: { status: 'COMPLETED' } });
-    const totalRevenue = orders.reduce((sum, o) => sum + o.netAmount, 0);
+    // Keep the public download numbers honest (one per customer, admin tests excluded).
+    await syncAllProductDownloads();
 
-    const totalCustomers = await prisma.user.count({ where: { role: 'CUSTOMER' } });
-    const totalProducts = await prisma.product.count();
+    const now = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
 
-    // Fetch recent 5 completed orders
-    const recentOrders = await prisma.order.findMany({
-      where: { status: { not: 'AWAITING_PAYMENT' } },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
-      include: {
-        user: {
-          select: { fullName: true, email: true }
+    const [
+      completed,
+      totalCustomers,
+      totalProducts,
+      recentOrders,
+      products,
+      buyers,
+      clicks,
+      viewsToday,
+      views7,
+      views30,
+      visitors7,
+      productViews,
+    ] = await Promise.all([
+      prisma.order.aggregate({ where: { status: 'COMPLETED' }, _sum: { netAmount: true }, _count: { id: true } }),
+      prisma.user.count({ where: { role: 'CUSTOMER' } }),
+      prisma.product.count(),
+      prisma.order.findMany({
+        where: { status: { not: 'AWAITING_PAYMENT' } },
+        orderBy: { createdAt: 'desc' },
+        take: 8,
+        include: {
+          user: { select: { fullName: true, email: true } },
+          orderItems: { include: { product: { select: { title: true } } } },
         },
-        orderItems: {
-          include: {
-            product: {
-              select: { title: true }
-            }
-          }
-        }
-      }
-    });
+      }),
+      prisma.product.findMany({
+        select: { id: true, slug: true, title: true, price: true, category: { select: { name: true } } },
+      }),
+      uniqueDownloaders(),
+      totalDownloadClicks(),
+      prisma.visitorLog.count({ where: { createdAt: { gte: startOfToday } } }),
+      prisma.visitorLog.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+      prisma.visitorLog.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+      prisma.visitorLog.groupBy({ by: ['ipHash'], where: { createdAt: { gte: sevenDaysAgo } } }),
+      prisma.visitorLog.groupBy({
+        by: ['path'],
+        where: { path: { startsWith: '/product/' } },
+        _count: { path: true },
+      }),
+    ]);
 
-    // Fetch products sorted by popularity
-    const topProducts = await prisma.product.findMany({
-      orderBy: { downloadsCount: 'desc' },
-      take: 5,
-      select: {
-        id: true,
-        title: true,
-        downloadsCount: true,
-        price: true,
-        category: {
-          select: { name: true }
-        }
-      }
-    });
+    const viewsBySlug = new Map(productViews.map((v) => [v.path.replace('/product/', ''), v._count.path]));
+
+    const productStats = products
+      .map((p) => {
+        const views = viewsBySlug.get(p.slug) ?? 0;
+        const customers = buyers.get(p.id) ?? 0;
+        return {
+          id: p.id,
+          title: p.title,
+          price: p.price,
+          category: p.category.name,
+          views,
+          customers,
+          downloads: clicks.get(p.id) ?? 0,
+        };
+      })
+      .sort((a, b) => b.customers - a.customers || b.views - a.views)
+      .slice(0, 8);
 
     return NextResponse.json({
       summary: {
-        totalOrders,
-        totalRevenue: Math.round(totalRevenue * 100) / 100,
+        totalOrders: completed._count.id,
+        totalRevenue: Math.round((completed._sum.netAmount ?? 0) * 100) / 100,
         totalCustomers,
-        totalProducts
+        totalProducts,
+        viewsToday,
+        views7,
+        views30,
+        visitors7: visitors7.length,
       },
-      recentOrders: recentOrders.map(o => ({
+      recentOrders: recentOrders.map((o) => ({
         id: o.id,
         orderNumber: o.orderNumber,
         customerName: o.user.fullName,
@@ -69,15 +102,9 @@ export async function GET(request: Request) {
         paymentIntentId: o.paymentIntentId,
         rejectionReason: o.rejectionReason,
         date: o.createdAt,
-        items: o.orderItems.map(item => item.product.title)
+        items: o.orderItems.map((item) => item.product.title),
       })),
-      topProducts: topProducts.map(p => ({
-        id: p.id,
-        title: p.title,
-        downloads: p.downloadsCount,
-        price: p.price,
-        category: p.category.name
-      }))
+      topProducts: productStats,
     });
   } catch (err) {
     console.error('Admin Analytics API error:', err);

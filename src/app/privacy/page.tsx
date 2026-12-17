@@ -21,8 +21,19 @@ export default function PrivacyPage() {
           <li><strong>Your orders:</strong> what you bought, the price, the payment method and the payment reference. Card, UPI and PayPal details are handled by Razorpay and PayPal; we never see or store them.</li>
           <li><strong>What you send us:</strong> reviews, support tickets and custom order requests, including any links you add.</li>
           <li><strong>Basic visit logs:</strong> the page visited, your browser type and a one-way hash of your IP address, so we can count visitors and stop abuse. We cannot turn the hash back into your IP address.</li>
-          <li><strong>On your device:</strong> your sign-in token, cart and currency choice are kept in your browser's local storage. We do not use advertising or tracking cookies.</li>
+          <li><strong>On your device:</strong> your sign-in token, cart and currency choice are kept in your browser's local storage.</li>
         </ul>
+      </section>
+      <section>
+        <h2>Cookies and advertising</h2>
+        <p>Our own pages do not set advertising cookies. Some pages may show adverts served by Google. Google and its partners use cookies to show adverts based on your visits to this and other websites.</p>
+        <ul>
+          <li>Google&apos;s use of advertising cookies lets it and its partners show you adverts based on your visits to our site and other sites on the internet.</li>
+          <li>You can turn off personalised advertising in <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>, or turn off cookies from many ad networks at <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
+          <li>Read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</li>
+          <li>Visitors from the European Economic Area, the United Kingdom and Switzerland are asked for consent before any personalised advert is shown.</li>
+        </ul>
+        <p>We also use Vercel Web Analytics to count page views. It does not use cookies and does not identify you.</p>
       </section>
       <section>
         <h2>Why we use it</h2>
@@ -35,7 +46,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Who else sees it</h2>
-        <p>Only the services that run the shop for us: Vercel (hosting), our database host, Razorpay and PayPal (payments) and Google (if you choose Google sign-in). Each only gets what it needs for its part. We will share data with authorities only if the law requires it.</p>
+        <p>Only the services that run the shop for us: Vercel (hosting and page counts), our database host, Cloudflare (file storage), Razorpay and PayPal (payments), and Google (Google sign-in if you choose it, and adverts). Each only gets what it needs for its part. We will share data with authorities only if the law requires it.</p>
       </section>
       <section>
         <h2>How long we keep it</h2>
