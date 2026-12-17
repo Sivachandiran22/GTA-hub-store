@@ -83,6 +83,8 @@ export default function AdminDashboard() {
   const [formLongDesc, setFormLongDesc] = useState('');
   const [formPrice, setFormPrice] = useState('19.99');
   const [formSalePrice, setFormSalePrice] = useState('');
+  const [formPriceInr, setFormPriceInr] = useState('');
+  const [formSalePriceInr, setFormSalePriceInr] = useState('');
   const [formCategory, setFormCategory] = useState('');
   const [formThumbnail, setFormThumbnail] = useState('/images/products/vehicle-default.jpg');
   const [formVersion, setFormVersion] = useState('1.0.0');
@@ -285,6 +287,8 @@ export default function AdminDashboard() {
     const isFree = p.isFree || p.price === 0;
     setFormPrice(isFree ? '0.00' : p.price.toString());
     setFormSalePrice(isFree ? '' : (p.salePrice ? p.salePrice.toString() : ''));
+    setFormPriceInr(isFree || !p.priceInr ? '' : String(p.priceInr));
+    setFormSalePriceInr(isFree || !p.salePriceInr ? '' : String(p.salePriceInr));
     setFormCategory(p.categoryId);
     setFormThumbnail(p.thumbnailUrl || '/images/products/vehicle-default.jpg');
     setFormVersion(p.version || '1.0.0');
@@ -311,6 +315,8 @@ export default function AdminDashboard() {
     setFormLongDesc('');
     setFormPrice('19.99');
     setFormSalePrice('');
+    setFormPriceInr('');
+    setFormSalePriceInr('');
     setFormRequirements('');
     setFormGuide('All installation instructions are given in the mod zip folder.');
     setFormZip('');
@@ -336,6 +342,8 @@ export default function AdminDashboard() {
     if (formIsFree) {
       setFormPrice('0.00');
       setFormSalePrice('');
+      setFormPriceInr('');
+      setFormSalePriceInr('');
     }
     setFormError('');
     setFormSuccess(false);
@@ -357,6 +365,8 @@ export default function AdminDashboard() {
           longDescription: formLongDesc,
           price: targetPrice,
           salePrice: targetSalePrice,
+          priceInr: formIsFree ? null : formPriceInr || null,
+          salePriceInr: formIsFree || targetSalePrice === null ? null : formSalePriceInr || null,
           model3dUrl: formModel3dUrl || null,
           categoryId: formCategory,
           thumbnailUrl: formThumbnail,
@@ -389,6 +399,8 @@ export default function AdminDashboard() {
         setFormLongDesc('');
         setFormPrice('19.99');
         setFormSalePrice('');
+        setFormPriceInr('');
+        setFormSalePriceInr('');
         setFormRequirements('');
         setFormGuide('All installation instructions are given in the mod zip folder.');
         setFormZip('');
@@ -777,6 +789,8 @@ export default function AdminDashboard() {
         if (draft.longDesc) setFormLongDesc(draft.longDesc);
         if (draft.price) setFormPrice(draft.price);
         if (draft.salePrice !== undefined) setFormSalePrice(draft.salePrice);
+        if (draft.priceInr !== undefined) setFormPriceInr(draft.priceInr);
+        if (draft.salePriceInr !== undefined) setFormSalePriceInr(draft.salePriceInr);
         if (draft.category) setFormCategory(draft.category);
         if (draft.thumbnail) setFormThumbnail(draft.thumbnail);
         if (draft.version) setFormVersion(draft.version);
@@ -790,6 +804,8 @@ export default function AdminDashboard() {
           if (draft.isFree) {
             setFormPrice('0.00');
             setFormSalePrice('');
+            setFormPriceInr('');
+            setFormSalePriceInr('');
           }
         }
         if (draft.game) setFormGame(draft.game);
@@ -810,6 +826,8 @@ export default function AdminDashboard() {
         longDesc: formLongDesc,
         price: formPrice,
         salePrice: formSalePrice,
+        priceInr: formPriceInr,
+        salePriceInr: formSalePriceInr,
         category: formCategory,
         thumbnail: formThumbnail,
         version: formVersion,
@@ -825,7 +843,7 @@ export default function AdminDashboard() {
       localStorage.setItem('gta_hub_admin_draft', JSON.stringify(draft));
     }
   }, [
-    formTitle, formSlug, formShortDesc, formLongDesc, formPrice, formSalePrice,
+    formTitle, formSlug, formShortDesc, formLongDesc, formPrice, formSalePrice, formPriceInr, formSalePriceInr,
     formCategory, formThumbnail, formVersion, formSize, formRequirements, formGuide,
     formZip, formIsFeatured, formIsFree, formGame, formModel3dUrl
   ]);
@@ -863,6 +881,8 @@ export default function AdminDashboard() {
       setFormLongDesc('');
       setFormPrice('19.99');
       setFormSalePrice('');
+      setFormPriceInr('');
+      setFormSalePriceInr('');
       setFormRequirements('');
       setFormGuide('All installation instructions are given in the mod zip folder.');
       setFormZip('');
@@ -1340,6 +1360,39 @@ export default function AdminDashboard() {
                   />
                 </div>
 
+                {/* Indian rupee prices (optional): shown to INR visitors and charged by Razorpay */}
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold uppercase text-gray-400">Price (₹ INR, Optional)</label>
+                    <input
+                      type="number"
+                      step="1"
+                      min="1"
+                      disabled={formIsFree}
+                      placeholder={formIsFree ? 'Free Item' : 'Blank = convert from USD'}
+                      value={formIsFree ? '' : formPriceInr}
+                      onChange={(e) => setFormPriceInr(e.target.value)}
+                      className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none disabled:opacity-50"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-bold uppercase text-gray-400">Sale price (₹ INR, Optional)</label>
+                    <input
+                      type="number"
+                      step="1"
+                      min="1"
+                      disabled={formIsFree || !formSalePrice}
+                      placeholder={formIsFree ? 'Free Item' : !formSalePrice ? 'Set a USD sale price first' : 'Blank = convert from USD'}
+                      value={formIsFree || !formSalePrice ? '' : formSalePriceInr}
+                      onChange={(e) => setFormSalePriceInr(e.target.value)}
+                      className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none disabled:opacity-50"
+                    />
+                  </div>
+                  <p className="sm:col-span-2 self-end pb-2.5 text-[12px] text-gray-400">
+                    Indian buyers see and pay these rupee prices. Leave blank to use the USD price converted at today&apos;s rate. Coupons apply to both.
+                  </p>
+                </div>
+
                 {/* Price, Category, and Segment */}
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <div className="space-y-1">
@@ -1440,6 +1493,8 @@ export default function AdminDashboard() {
                         if (checked) {
                           setFormPrice('0.00');
                           setFormSalePrice('');
+                          setFormPriceInr('');
+                          setFormSalePriceInr('');
                         }
                       }}
                       className="h-4 w-4 rounded border-white/10 bg-black checked:bg-brand-green text-brand-green focus:ring-0 focus:ring-offset-0"

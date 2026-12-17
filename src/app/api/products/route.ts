@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/jwt';
 import { productCardSelect, withCardImage } from '@/lib/media';
+import { parseInrInput } from '@/lib/currency';
 import { BRAND } from '@/lib/brand';
 import { ENGINE_IDS } from '@/lib/catalog';
 import prisma from '@/lib/db';
@@ -129,6 +130,8 @@ export async function POST(request: Request) {
       longDescription,
       price,
       salePrice,
+      priceInr,
+      salePriceInr,
       model3dUrl,
       categoryId,
       thumbnailUrl,
@@ -168,6 +171,8 @@ export async function POST(request: Request) {
         longDescription,
         price: finalPrice,
         salePrice: finalSalePrice,
+        priceInr: itemIsFree ? null : parseInrInput(priceInr),
+        salePriceInr: itemIsFree || finalSalePrice === null ? null : parseInrInput(salePriceInr),
         model3dUrl: model3dUrl || null,
         categoryId,
         thumbnailUrl,

@@ -12,9 +12,9 @@ import FormattedPrice from '@/components/formatted-price';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, coupon, clearCart, subtotal, discountAmount, total, isLoaded } = useCart();
+  const { cart, coupon, clearCart, subtotal, discountAmount, total, subtotalInr, discountInr, totalInr, isLoaded } = useCart();
   const { user, isAuthenticated, token, loading: authLoading } = useAuth();
-  const { formatIn } = useCurrency();
+  const { formatInr } = useCurrency();
 
   // Form states
   const [fullName, setFullName] = useState('');
@@ -354,7 +354,7 @@ export default function CheckoutPage() {
                 <div className={`${panel} mt-6`}>
                   {paymentMethod === 'RAZORPAY' ? (
                     <>
-                      <p className="text-[20px] text-ink">You pay {formatIn(total, 'INR')}</p>
+                      <p className="text-[20px] text-ink">You pay {formatInr(totalInr)}</p>
                       <p className="mt-2 text-muted">Charged in rupees through Razorpay: UPI apps, cards, netbanking and wallets.</p>
                       {payConfig?.razorpay?.testMode && <p className="mt-3 text-accent">Test mode: no real money is taken.</p>}
                     </>
@@ -374,7 +374,7 @@ export default function CheckoutPage() {
                   <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
                     <img src="/images/upi_qr.png" alt="UPI QR code" width={144} height={144} className="h-36 w-36 shrink-0 rounded-lg bg-white object-contain p-2" />
                     <div className="space-y-1 text-[16px]">
-                      <p className="text-[20px] text-ink">Pay {formatIn(total, 'INR')}</p>
+                      <p className="text-[20px] text-ink">Pay {formatInr(totalInr)}</p>
                       <p className="text-muted">UPI ID <span className="text-ink">{BRAND.upiId}</span></p>
                       <p className="pt-2 text-[15px] text-muted">Scan with GPay, PhonePe, Paytm or BHIM and send the exact amount.</p>
                     </div>
@@ -422,17 +422,17 @@ export default function CheckoutPage() {
               <li key={item.product.id} className="flex justify-between gap-4">
                 <span className="truncate text-ink">{item.product.title}</span>
                 <span className="shrink-0 text-ink">
-                  {item.product.isFree || item.product.price === 0 ? 'Free' : <FormattedPrice price={item.product.salePrice ?? item.product.price} />}
+                  {item.product.isFree || item.product.price === 0 ? 'Free' : <FormattedPrice price={item.product.salePrice ?? item.product.price} inr={item.product.salePrice != null ? item.product.salePriceInr : item.product.priceInr} />}
                 </span>
               </li>
             ))}
           </ul>
           <dl className="mt-6 space-y-3 border-t border-line pt-6 text-[16px]">
-            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="text-ink"><FormattedPrice price={subtotal} /></dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="text-ink"><FormattedPrice price={subtotal} inr={subtotalInr} /></dd></div>
             {coupon && (
-              <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} /></dd></div>
+              <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} inr={discountInr} /></dd></div>
             )}
-            <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">To pay</dt><dd className="text-ink"><FormattedPrice price={total} /></dd></div>
+            <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">To pay</dt><dd className="text-ink"><FormattedPrice price={total} inr={totalInr} /></dd></div>
           </dl>
 
           {error && <p className="mt-6 text-accent" role="alert">{error}</p>}
@@ -449,7 +449,7 @@ export default function CheckoutPage() {
                   : total === 0
                   ? 'Claim your free files'
                   : paymentMethod === 'RAZORPAY'
-                  ? `Pay ${formatIn(total, 'INR')}`
+                  ? `Pay ${formatInr(totalInr)}`
                   : 'Send payment reference'}
               </button>
             )}

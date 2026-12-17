@@ -8,7 +8,7 @@ import FormattedPrice from '@/components/formatted-price';
 import { field, panel } from '@/lib/ui';
 
 export default function CartPage() {
-  const { cart, removeFromCart, coupon, couponError, applyCoupon, removeCoupon, subtotal, discountAmount, total } = useCart();
+  const { cart, removeFromCart, coupon, couponError, applyCoupon, removeCoupon, subtotal, discountAmount, total, subtotalInr, discountInr, totalInr } = useCart();
   const [couponInput, setCouponInput] = useState('');
   const [applying, setApplying] = useState(false);
 
@@ -57,7 +57,7 @@ export default function CartPage() {
                     {item.product.downloadSize ? ` · ${item.product.downloadSize}` : ''}
                   </p>
                 </div>
-                <span className="text-[17px] text-ink">{free ? 'Free' : <FormattedPrice price={price} />}</span>
+                <span className="text-[17px] text-ink">{free ? 'Free' : <FormattedPrice price={price} inr={item.product.salePrice != null ? item.product.salePriceInr : item.product.priceInr} />}</span>
                 <button
                   onClick={() => removeFromCart(item.product.id)}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-ink"
@@ -73,11 +73,11 @@ export default function CartPage() {
         <aside className={`${panel} self-start lg:sticky lg:top-[calc(var(--nav)+24px)] lg:col-span-5`}>
           <h2 className="display t-h3 text-ink">Order summary</h2>
           <dl className="mt-6 space-y-3 text-[16px]">
-            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="text-ink"><FormattedPrice price={subtotal} /></dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="text-ink"><FormattedPrice price={subtotal} inr={subtotalInr} /></dd></div>
             {coupon && (
-              <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} /></dd></div>
+              <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} inr={discountInr} /></dd></div>
             )}
-            <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">Total</dt><dd className="text-ink"><FormattedPrice price={total} /></dd></div>
+            <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">Total</dt><dd className="text-ink"><FormattedPrice price={total} inr={totalInr} /></dd></div>
           </dl>
 
           <div className="mt-6">

@@ -4,6 +4,7 @@ import { toPublicProduct } from '@/lib/public-product';
 import { galleryImage, productImage, publicImage } from '@/lib/media';
 import { ENGINE_IDS } from '@/lib/catalog';
 import prisma from '@/lib/db';
+import { parseInrInput } from '@/lib/currency';
 
 export async function GET(
   request: Request,
@@ -130,6 +131,10 @@ export async function PATCH(
     if (body.longDescription !== undefined) data.longDescription = body.longDescription;
     if (body.price !== undefined) data.price = parseFloat(body.price);
     if (body.salePrice !== undefined) data.salePrice = body.salePrice ? parseFloat(body.salePrice) : null;
+    if (body.priceInr !== undefined) data.priceInr = parseInrInput(body.priceInr);
+    if (body.salePriceInr !== undefined) data.salePriceInr = parseInrInput(body.salePriceInr);
+    // A rupee sale price only applies while there is a USD sale price.
+    if (data.salePrice === null) data.salePriceInr = null;
     if (body.model3dUrl !== undefined) data.model3dUrl = body.model3dUrl || null;
     if (body.categoryId !== undefined) data.categoryId = body.categoryId;
     if (body.thumbnailUrl !== undefined) data.thumbnailUrl = body.thumbnailUrl;
@@ -153,6 +158,8 @@ export async function PATCH(
       data.isFree = true;
       data.price = 0;
       data.salePrice = null;
+      data.priceInr = null;
+      data.salePriceInr = null;
     }
 
     const updated = await prisma.product.update({

@@ -56,3 +56,32 @@ export function formatMoney(usd: number, code: string, rates: Record<string, num
     maximumFractionDigits: whole ? 0 : 2,
   }).format(whole ? Math.round(amount) : amount);
 }
+
+type InrPriced = {
+  isFree?: boolean;
+  price: number;
+  salePrice: number | null;
+  priceInr?: number | null;
+  salePriceInr?: number | null;
+};
+
+/**
+ * What an item costs in rupees: the admin's own INR price where one is set,
+ * otherwise the USD price converted at the given rate. A sale needs a USD sale
+ * price; the INR sale price only replaces its converted amount.
+ */
+export function itemPriceInr(p: InrPriced, inrRate: number): number {
+  if (p.isFree || p.price === 0) return 0;
+  const has = (v: number | null | undefined): v is number => typeof v === 'number' && v > 0;
+  if (p.salePrice !== null && p.salePrice !== undefined) {
+    return has(p.salePriceInr) ? p.salePriceInr : p.salePrice * inrRate;
+  }
+  return has(p.priceInr) ? p.priceInr : p.price * inrRate;
+}
+
+/** Reads an admin's rupee price: whole rupees, or null when left blank. */
+export function parseInrInput(v: unknown): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}

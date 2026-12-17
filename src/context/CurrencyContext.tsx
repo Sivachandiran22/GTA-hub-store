@@ -10,6 +10,10 @@ interface CurrencyState {
   format: (usd: number) => string;
   /** Formats a USD amount in a specific currency (e.g. INR for UPI). */
   formatIn: (usd: number, code: string) => string;
+  /** Formats an amount that is already in rupees. */
+  formatInr: (rupees: number) => string;
+  /** Rupees per 1 USD (live rate once loaded). */
+  inrRate: number;
   ready: boolean;
 }
 
@@ -38,7 +42,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <CurrencyContext.Provider value={{ currency, setCurrency, format: (usd) => formatMoney(usd, currency, rates), formatIn: (usd, code) => formatMoney(usd, code, rates), ready }}>
+    <CurrencyContext.Provider value={{ currency, setCurrency, format: (usd) => formatMoney(usd, currency, rates), formatIn: (usd, code) => formatMoney(usd, code, rates), formatInr: (rupees) => formatMoney(rupees, 'INR', { INR: 1 }), inrRate: rates.INR ?? FALLBACK_RATES.INR, ready }}>
       {children}
     </CurrencyContext.Provider>
   );
@@ -48,7 +52,7 @@ export function useCurrency(): CurrencyState {
   const ctx = useContext(CurrencyContext);
   if (!ctx) {
     // Outside the provider (should not happen): show plain USD.
-    return { currency: 'USD', setCurrency: () => {}, format: (usd) => formatMoney(usd, "USD", FALLBACK_RATES), formatIn: (usd, code) => formatMoney(usd, code, FALLBACK_RATES), ready: false };
+    return { currency: 'USD', setCurrency: () => {}, format: (usd) => formatMoney(usd, "USD", FALLBACK_RATES), formatIn: (usd, code) => formatMoney(usd, code, FALLBACK_RATES), formatInr: (rupees) => formatMoney(rupees, 'INR', { INR: 1 }), inrRate: FALLBACK_RATES.INR, ready: false };
   }
   return ctx;
 }
