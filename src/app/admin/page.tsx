@@ -895,6 +895,9 @@ export default function AdminDashboard() {
           <a href="/admin/portfolio" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
             Portfolio
           </a>
+          <a href="/admin/coupons" className="rounded px-4 py-2 transition-all bg-brand-orange/15 text-brand-orange hover:bg-brand-orange hover:text-black">
+            Coupons
+          </a>
           <button
             onClick={() => setActiveSubTab('analytics')}
             className={`rounded px-4 py-2 transition-all ${
