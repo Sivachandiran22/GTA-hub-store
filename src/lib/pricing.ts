@@ -1,7 +1,9 @@
 import prisma from '@/lib/db';
 import { BRAND } from '@/lib/brand';
 
-export const TAX_RATE = 0.08; // 8% sales tax on paid orders (same as the cart shows)
+// No tax is added: shop prices are the final price. If the store registers for GST, set the rate here
+// and in CartContext (and show the GSTIN on invoices).
+export const TAX_RATE = 0;
 
 export const itemPrice = (p: { isFree: boolean; price: number; salePrice: number | null }) =>
   p.isFree || p.price === 0 ? 0 : p.salePrice !== null ? p.salePrice : p.price;

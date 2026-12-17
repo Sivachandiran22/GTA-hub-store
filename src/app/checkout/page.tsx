@@ -12,7 +12,7 @@ import FormattedPrice from '@/components/formatted-price';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, coupon, clearCart, subtotal, discountAmount, taxAmount, total, isLoaded } = useCart();
+  const { cart, coupon, clearCart, subtotal, discountAmount, total, isLoaded } = useCart();
   const { user, isAuthenticated, token, loading: authLoading } = useAuth();
   const { formatIn } = useCurrency();
 
@@ -433,7 +433,6 @@ export default function CheckoutPage() {
             {coupon && (
               <div className="flex justify-between"><dt className="text-muted">Code {coupon.code}</dt><dd className="text-accent">-<FormattedPrice price={discountAmount} /></dd></div>
             )}
-            <div className="flex justify-between"><dt className="text-muted">Tax (8%)</dt><dd className="text-ink"><FormattedPrice price={taxAmount} /></dd></div>
             <div className="flex justify-between border-t border-line pt-4 text-[20px]"><dt className="text-ink">To pay</dt><dd className="text-ink"><FormattedPrice price={total} /></dd></div>
           </dl>
 
