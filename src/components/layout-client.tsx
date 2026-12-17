@@ -250,7 +250,7 @@ function Footer() {
         <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-[15px] text-muted md:flex-row md:justify-between">
           <p>© {year} {BRAND.name}</p>
           <p className="max-w-[60ch] md:text-right">
-            Independent creator. Not affiliated with Rockstar Games, Take-Two Interactive or Cfx.re. Every asset is our own work.
+            {BRAND.name} is run by {BRAND.operator}, {BRAND.location}. Not affiliated with Rockstar Games, Take-Two Interactive or Cfx.re. Every asset is our own work.
           </p>
         </div>
       </div>

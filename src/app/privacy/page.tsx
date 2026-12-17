@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy" updated="17 December 2026">
       <section>
-        <p>{BRAND.name} sells game mods and 3D assets. This page explains what we keep about you, why we keep it, and how to get it removed. We do not sell your data to anyone.</p>
+        <p>{BRAND.name} sells game mods and 3D assets and is run by {BRAND.operator} ({BRAND.proprietor}), {BRAND.location}. This page explains what we keep about you, why we keep it, and how to get it removed. We do not sell your data to anyone.</p>
       </section>
       <section>
         <h2>What we collect</h2>
