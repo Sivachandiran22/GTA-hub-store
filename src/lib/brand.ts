@@ -14,7 +14,7 @@ export const BRAND = {
   siteUrl:
     process.env.NEXT_PUBLIC_SITE_URL ||
     'https://www.buffymods.com',
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'vasigaming2k23@gmail.com',
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'buffymods@gmail.com',
   upiId: 'vasigaming@upi',
   orderPrefix: 'BFY',
 } as const;
