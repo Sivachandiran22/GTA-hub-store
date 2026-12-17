@@ -132,6 +132,8 @@ export async function sendOrderConfirmation(orderId: string): Promise<void> {
       'Digital goods are not refundable once files are delivered. If you paid and received nothing, contact us for a full refund.',
     ].join('\n');
 
+    const storeCopy = (process.env.ORDER_COPY_EMAIL || BRAND.supportEmail).trim();
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -142,6 +144,10 @@ export async function sendOrderConfirmation(orderId: string): Promise<void> {
       body: JSON.stringify({
         from: process.env.EMAIL_FROM || `${BRAND.name} <orders@${BRAND.domain}>`,
         to: [order.user.email],
+        // Store copy of every receipt; hidden from the customer.
+        ...(storeCopy && storeCopy.toLowerCase() !== order.user.email.toLowerCase()
+          ? { bcc: [storeCopy] }
+          : {}),
         reply_to: BRAND.supportEmail,
         subject,
         html,
