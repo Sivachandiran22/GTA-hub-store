@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
@@ -9,7 +9,8 @@ import { CurrencyProvider, useCurrency } from '@/context/CurrencyContext';
 import { CURRENCIES } from '@/lib/currency';
 import BrandLogo from '@/components/brand-logo';
 import { BRAND, MAIN_ACTION } from '@/lib/brand';
-import { ShoppingBag, User, Search, LogOut, Menu, X, Shield } from 'lucide-react';
+import { signInHref } from '@/lib/ui';
+import { ShoppingBag, User, Search, LogOut, Menu, X, Shield, Check } from 'lucide-react';
 
 const NAV_LINKS = [
   { name: 'GTA V mods', href: '/shop?game=GTA5' },
@@ -27,13 +28,38 @@ function Navigation() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, logout, isAuthenticated, isAdmin } = useAuth();
-  const { cartCount } = useCart();
+  const { cartCount, isLoaded } = useCart();
   const { currency, setCurrency } = useCurrency();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
 
   useEffect(() => { setMenuOpen(false); setSearchOpen(false); }, [pathname, searchParams]);
+
+  // Escape closes the menu and the search; the page behind the open menu does not scroll.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenuOpen(false); setSearchOpen(false); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen]);
+
+  // A short note under the header each time something goes into the cart.
+  const [added, setAdded] = useState(false);
+  const lastCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!isLoaded) return;
+    const before = lastCount.current;
+    lastCount.current = cartCount;
+    if (before !== null && cartCount > before && pathname !== '/cart') {
+      setAdded(true);
+      const t = setTimeout(() => setAdded(false), 4000);
+      return () => clearTimeout(t);
+    }
+  }, [cartCount, isLoaded, pathname]);
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,12 +132,12 @@ function Navigation() {
               </Link>
             </>
           ) : (
-            <Link href="/login" className="hidden sm:inline-flex h-11 items-center whitespace-nowrap px-3 text-[15px] text-muted hover:text-ink">
+            <Link href={signInHref(pathname)} className="hidden sm:inline-flex h-11 items-center whitespace-nowrap px-3 text-[15px] text-muted hover:text-ink">
               Sign in
             </Link>
           )}
 
-          <Link href={MAIN_ACTION.href} className="btn btn--primary hidden md:inline-flex ml-2">
+          <Link href={MAIN_ACTION.href} className="btn btn--primary hidden xl:inline-flex ml-2">
             {MAIN_ACTION.label}
           </Link>
 
@@ -120,6 +146,17 @@ function Navigation() {
           </button>
         </div>
       </div>
+
+      {added && (
+        <div role="status" className="absolute inset-x-0 top-full">
+          <div className="wrap flex justify-end">
+            <div className="mt-3 flex w-full items-center justify-between gap-6 rounded-2xl border border-line bg-surface px-5 py-3 shadow-[0_12px_40px_rgb(0_0_0/0.5)] sm:w-auto">
+              <span className="flex items-center gap-2 text-ink"><Check className="h-4 w-4 text-accent" aria-hidden="true" /> Added to your cart</span>
+              <Link href="/cart" className="link whitespace-nowrap">View cart ({cartCount})</Link>
+            </div>
+          </div>
+        </div>
+      )}
 
       {searchOpen && (
         <div className="border-t border-line bg-ground">
@@ -171,8 +208,8 @@ function Navigation() {
               </>
             ) : (
               <>
-                <Link href="/login" className="btn btn--secondary">Sign in</Link>
-                <Link href="/register" className="btn btn--secondary">Create an account</Link>
+                <Link href={signInHref(pathname)} className="btn btn--secondary">Sign in</Link>
+                <Link href={signInHref(pathname, '/register')} className="btn btn--secondary">Create an account</Link>
               </>
             )}
             <Link href={MAIN_ACTION.href} className="btn btn--primary">{MAIN_ACTION.label}</Link>

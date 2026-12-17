@@ -118,10 +118,6 @@ export default async function HomePage() {
               <Link href={`/product/${hero.slug}`} className="photo block aspect-video rounded-2xl" aria-label={hero.title}>
                 <img src={hero.thumbnailUrl} alt={hero.title} fetchPriority="high" />
               </Link>
-              <div className="mt-4 flex items-baseline justify-between gap-4 text-[15px]">
-                <Link href={`/product/${hero.slug}`} className="link">{hero.title}</Link>
-                <span className="text-muted">{hero.category?.name}</span>
-              </div>
             </div>
           )}
         </div>

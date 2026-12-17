@@ -89,7 +89,7 @@ export default function CartPage() {
             ) : (
               <form onSubmit={handleApplyCoupon} className="flex gap-2">
                 <label className="sr-only" htmlFor="coupon">Discount code</label>
-                <input id="coupon" placeholder="Discount code" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} className={`${field} uppercase`} />
+                <input id="coupon" placeholder="Discount code" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} className={field} style={{ textTransform: 'uppercase' }} />
                 <button type="submit" disabled={applying} className="btn btn--secondary shrink-0">{applying ? 'Checking' : 'Apply'}</button>
               </form>
             )}
