@@ -58,6 +58,7 @@ model Product {
   rating             Float            @default(5.0)
   downloadsCount     Int              @default(0)
   isFeatured         Boolean          @default(false)
+  isTrending         Boolean          @default(false)
   isFree             Boolean          @default(false)
   isVisible          Boolean          @default(true)
   seoTitle           String?

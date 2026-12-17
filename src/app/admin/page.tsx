@@ -473,7 +473,20 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleToggleFeatured = async (slug: string, currentVal: boolean) => {
+  // Highlight dropdown: Standard / Featured / Trending / Featured + trending, saved with the tick button
+  const [highlightDraft, setHighlightDraft] = useState<Record<string, string>>({});
+  const [highlightSaving, setHighlightSaving] = useState<string | null>(null);
+  const [highlightSaved, setHighlightSaved] = useState<string | null>(null);
+
+  const highlightOf = (p: { isFeatured?: boolean; isTrending?: boolean }) =>
+    p.isFeatured && p.isTrending ? 'both' : p.isFeatured ? 'featured' : p.isTrending ? 'trending' : 'standard';
+
+  const handleSaveHighlight = async (slug: string) => {
+    const value = highlightDraft[slug];
+    if (!value) return;
+    const isFeatured = value === 'featured' || value === 'both';
+    const isTrending = value === 'trending' || value === 'both';
+    setHighlightSaving(slug);
     try {
       const res = await fetch(`/api/products/${slug}`, {
         method: 'PATCH',
@@ -481,15 +494,23 @@ export default function AdminDashboard() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ isFeatured: !currentVal })
+        body: JSON.stringify({ isFeatured, isTrending })
       });
       if (res.ok) {
         setManageProductsList(prev =>
-          prev.map(p => (p.slug === slug ? { ...p, isFeatured: !currentVal } : p))
+          prev.map(p => (p.slug === slug ? { ...p, isFeatured, isTrending } : p))
         );
+        setHighlightDraft(d => { const next = { ...d }; delete next[slug]; return next; });
+        setHighlightSaved(slug);
+        setTimeout(() => setHighlightSaved(s => (s === slug ? null : s)), 2000);
+      } else {
+        alert('Could not save. Please try again.');
       }
     } catch (err) {
-      console.error('Failed to toggle product featured status', err);
+      console.error('Failed to save product highlight', err);
+      alert('Could not save. Please try again.');
+    } finally {
+      setHighlightSaving(null);
     }
   };
 
@@ -1606,7 +1627,7 @@ export default function AdminDashboard() {
                         <th className="p-4">Game Segment</th>
                         <th className="p-4">Price</th>
                         <th className="p-4">Sale Price</th>
-                        <th className="p-4">Featured</th>
+                        <th className="p-4">Highlight</th>
                         <th className="p-4">Visible</th>
                         <th className="p-4 text-right">Actions</th>
                       </tr>
@@ -1654,16 +1675,42 @@ export default function AdminDashboard() {
                             )}
                           </td>
                           <td className="p-4">
-                            <button
-                              onClick={() => handleToggleFeatured(p.slug, p.isFeatured)}
-                              className={`rounded px-2.5 py-1 text-[10px] font-bold uppercase transition-all duration-200 ${
-                                p.isFeatured
-                                  ? 'bg-brand-orange/15 border border-brand-orange/30 text-brand-orange hover:bg-brand-orange hover:text-black hover:scale-105 hover:shadow-md hover:shadow-brand-orange/20'
-                                  : 'bg-white/5 border border-transparent text-gray-500 hover:bg-white/10 hover:text-white hover:scale-105'
-                              }`}
-                            >
-                              {p.isFeatured ? 'Featured' : 'Standard'}
-                            </button>
+                            {(() => {
+                              const saved = highlightOf(p);
+                              const current = highlightDraft[p.slug] ?? saved;
+                              const changed = current !== saved;
+                              return (
+                                <div className="flex items-center gap-1.5">
+                                  <select
+                                    aria-label={`Highlight for ${p.title}`}
+                                    value={current}
+                                    onChange={(e) => setHighlightDraft(d => ({ ...d, [p.slug]: e.target.value }))}
+                                    className={`rounded bg-black/60 border px-2 py-1 text-[11px] font-bold focus:outline-none ${
+                                      changed ? 'border-brand-green text-white' : saved === 'standard' ? 'border-white/10 text-gray-400' : 'border-brand-orange/40 text-brand-orange'
+                                    }`}
+                                  >
+                                    <option value="standard">Standard</option>
+                                    <option value="featured">Featured</option>
+                                    <option value="trending">Trending</option>
+                                    <option value="both">Featured + Trending</option>
+                                  </select>
+                                  {changed ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSaveHighlight(p.slug)}
+                                      disabled={highlightSaving === p.slug}
+                                      aria-label={`Save highlight for ${p.title}`}
+                                      title="Save"
+                                      className="rounded bg-brand-green px-2 py-1 text-[11px] font-black text-black hover:brightness-110 disabled:opacity-50"
+                                    >
+                                      {highlightSaving === p.slug ? '…' : '✓'}
+                                    </button>
+                                  ) : highlightSaved === p.slug ? (
+                                    <span className="text-[10px] font-bold text-brand-green">Saved</span>
+                                  ) : null}
+                                </div>
+                              );
+                            })()}
                           </td>
                           <td className="p-4">
                             <button

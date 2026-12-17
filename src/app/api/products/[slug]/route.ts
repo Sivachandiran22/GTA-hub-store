@@ -138,6 +138,7 @@ export async function PATCH(
     if (body.requirements !== undefined) data.requirements = body.requirements;
     if (body.installationGuide !== undefined) data.installationGuide = body.installationGuide;
     if (body.isFeatured !== undefined) data.isFeatured = !!body.isFeatured;
+    if (body.isTrending !== undefined) data.isTrending = !!body.isTrending;
     if (body.isFree !== undefined) data.isFree = !!body.isFree;
     if (body.isVisible !== undefined) data.isVisible = !!body.isVisible;
     if (body.game !== undefined) data.game = body.game;
