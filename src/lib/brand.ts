@@ -10,10 +10,10 @@ export const BRAND = {
   tagline: 'Game mods, 3D assets & custom builds',
   description:
     'Buffy Mods — premium GTA V & FiveM mods, mods for other games, ready-to-use 3D assets for Blender, Unity and Unreal, and made-to-order custom builds.',
-  // Switch to https://buffymods.com once the domain is bought.
+  // The shop's own address (www is the main one; buffymods.com redirects to it).
   siteUrl:
     process.env.NEXT_PUBLIC_SITE_URL ||
-    'https://buffymods.vercel.app',
+    'https://www.buffymods.com',
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'vasigaming2k23@gmail.com',
   upiId: 'vasigaming@upi',
   orderPrefix: 'BFY',
