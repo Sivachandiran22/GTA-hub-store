@@ -172,16 +172,14 @@ export default function ProductView({
     ['File size', product.downloadSize ?? ''],
     ...(game?.gtaCompat
       ? ([
-          ['GTA V build', product.compatibilityGta],
-          ['FiveM build', product.compatibilityFivem],
           ['Works on', 'FiveM and single player'],
         ] as Array<[string, string]>)
       : product.game === ASSET_SEGMENT
         ? ([['Formats', product.engines?.length ? product.engines.map(engineLabel).join(', ') : 'See the description']] as Array<[string, string]>)
         : ([['Game', game?.label ?? 'Game mod']] as Array<[string, string]>)),
-    ['Version', product.version ?? ''],
-    ['Made by', /gta hub/i.test(product.author || '') ? BRAND_NAME : product.author],
   ].filter(([, v]) => !!v) as Array<[string, string]>;
+
+  const madeBy = /gta hub/i.test(product.author || '') ? BRAND_NAME : product.author || BRAND_NAME;
 
   const tabs = [
     { id: 'description', label: 'About' },
@@ -250,7 +248,8 @@ export default function ProductView({
         <div className="lg:col-span-5 lg:col-start-8">
           <div className="lg:sticky lg:top-[calc(var(--nav)+32px)]">
             <h1 className="display text-ink" style={{ fontSize: 'clamp(32px, 2.4vw + 14px, 48px)' }}>{product.title}</h1>
-            <p className="mt-3 text-muted">
+            <p className="mt-3 text-[17px] text-ink">By {madeBy}</p>
+            <p className="mt-1 text-muted">
               {product.rating.toFixed(1)} out of 5 · {product.reviews.length} {product.reviews.length === 1 ? 'review' : 'reviews'} · {product.downloadsCount} downloads
             </p>
 

@@ -142,6 +142,8 @@ export async function PATCH(
     if (body.downloadSize !== undefined) data.downloadSize = body.downloadSize;
     if (body.requirements !== undefined) data.requirements = body.requirements;
     if (body.installationGuide !== undefined) data.installationGuide = body.installationGuide;
+    if (body.seoTitle !== undefined) data.seoTitle = body.seoTitle ? String(body.seoTitle).slice(0, 120) : null;
+    if (body.seoDescription !== undefined) data.seoDescription = body.seoDescription ? String(body.seoDescription).slice(0, 300) : null;
     if (body.isFeatured !== undefined) data.isFeatured = !!body.isFeatured;
     if (body.isTrending !== undefined) data.isTrending = !!body.isTrending;
     if (body.isFree !== undefined) data.isFree = !!body.isFree;
