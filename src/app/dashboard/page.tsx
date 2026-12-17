@@ -35,7 +35,7 @@ interface SupportTicketType {
 
 export default function UserDashboard() {
   const router = useRouter();
-  const { user, isAuthenticated, token, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, token, loading: authLoading, logout } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'downloads' | 'orders' | 'support'>('downloads');
   const [downloads, setDownloads] = useState<DownloadItem[]>([]);
@@ -187,8 +187,13 @@ export default function UserDashboard() {
 
   return (
     <div className="wrap py-12 lg:py-16">
-      <h1 className="display t-h2 text-ink">{user?.fullName ? `Hi, ${user.fullName.split(' ')[0]}` : 'Your account'}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <div>
+        <h1 className="display t-h2 text-ink">{user?.fullName ? `Hi, ${user.fullName.split(' ')[0]}` : 'Your account'}</h1>
       <p className="mt-3 text-muted">{user?.email}</p>
+        </div>
+        <button onClick={logout} className="btn btn--secondary">Sign out</button>
+      </div>
 
       <div className="mt-10 flex gap-1 border-b border-line" role="tablist" aria-label="Account sections">
         {tabs.map((t) => {

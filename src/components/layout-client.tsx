@@ -34,11 +34,20 @@ function Navigation() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
 
-  useEffect(() => { setMenuOpen(false); setSearchOpen(false); }, [pathname, searchParams]);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setMenuOpen(false); setSearchOpen(false); setAccountOpen(false); }, [pathname, searchParams]);
+  // the account menu closes on a click anywhere else
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onDown = (e: MouseEvent) => { if (!accountRef.current?.contains(e.target as Node)) setAccountOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [accountOpen]);
 
   // Escape closes the menu and the search; the page behind the open menu does not scroll.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenuOpen(false); setSearchOpen(false); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenuOpen(false); setSearchOpen(false); setAccountOpen(false); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -127,9 +136,37 @@ function Navigation() {
                   <Shield className="h-5 w-5" />
                 </Link>
               )}
-              <Link href="/dashboard" className={`${iconBtn} hidden sm:inline-flex`} aria-label="Your account" title={user?.fullName}>
-                <User className="h-5 w-5" />
-              </Link>
+              <div ref={accountRef} className="relative hidden sm:block">
+                <button
+                  onClick={() => setAccountOpen((v) => !v)}
+                  className={iconBtn}
+                  aria-label="Your account"
+                  aria-haspopup="menu"
+                  aria-expanded={accountOpen}
+                  title={user?.fullName}
+                >
+                  <User className="h-5 w-5" />
+                </button>
+                {accountOpen && (
+                  <div role="menu" className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-surface py-2 shadow-[0_12px_40px_rgb(0_0_0/0.5)]">
+                    <div className="border-b border-line px-4 pb-3 pt-1">
+                      <p className="truncate text-ink">{user?.fullName || 'Your account'}</p>
+                      {user?.email && <p className="truncate text-[14px] text-muted">{user.email}</p>}
+                    </div>
+                    <Link role="menuitem" href="/dashboard" className="flex h-11 items-center gap-3 px-4 text-ink hover:bg-white/5">
+                      <User className="h-4 w-4 text-muted" aria-hidden="true" /> Your orders and downloads
+                    </Link>
+                    {isAdmin && (
+                      <Link role="menuitem" href="/admin" className="flex h-11 items-center gap-3 px-4 text-ink hover:bg-white/5">
+                        <Shield className="h-4 w-4 text-muted" aria-hidden="true" /> Admin
+                      </Link>
+                    )}
+                    <button role="menuitem" onClick={() => { setAccountOpen(false); logout(); }} className="flex h-11 w-full items-center gap-3 border-t border-line px-4 text-left text-ink hover:bg-white/5">
+                      <LogOut className="h-4 w-4 text-muted" aria-hidden="true" /> Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <Link href={signInHref(pathname)} className="hidden sm:inline-flex h-11 items-center whitespace-nowrap px-3 text-[15px] text-muted hover:text-ink">
