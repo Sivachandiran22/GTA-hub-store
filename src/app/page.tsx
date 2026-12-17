@@ -155,7 +155,7 @@ export default async function HomePage() {
 
       {/* 2. Trending: most sold this month, then most downloaded */}
       {trending.length > 0 && (
-        <section id="trending" className="screen border-t border-line">
+        <section id="trending" className="border-t border-line py-20 lg:py-24">
           <div className="wrap">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 className="display t-h2 text-ink max-w-[18ch]">Trending now</h2>
