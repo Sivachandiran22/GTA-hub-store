@@ -170,7 +170,7 @@ export default async function HomePage() {
               <h2 className="display t-h2 text-ink max-w-[18ch]">Trending now</h2>
               <Link href="/shop?sort=popular" className="link text-[16px]">See the most popular</Link>
             </div>
-            <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {trending.map((p, i) => (
                 <li key={p.id}>
                   <span className="mb-3 block text-[15px] font-medium text-muted">#{i + 1}</span>
