@@ -170,7 +170,7 @@ export default async function HomePage() {
               <h2 className="display t-h2 text-ink max-w-[18ch]">Trending now</h2>
               <Link href="/shop?sort=popular" className="link text-[16px]">See the most popular</Link>
             </div>
-            <ol className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {trending.map((p, i) => (
                 <li key={p.id}>
                   <span className="mb-3 block text-[15px] font-medium text-muted">#{i + 1}</span>
@@ -189,7 +189,7 @@ export default async function HomePage() {
             <h2 className="display t-h2 text-ink max-w-[18ch]">New in the shop</h2>
             <Link href="/shop?sort=newest" className="link text-[16px]">See everything</Link>
           </div>
-          <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {latest.map((p) => (
               <ProductCard key={p.id} product={p as any} />
             ))}

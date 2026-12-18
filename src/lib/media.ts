@@ -36,6 +36,7 @@ export const productCardSelect = {
   salePriceInr: true,
   isFree: true,
   isFeatured: true,
+  isTrending: true,
   rating: true,
   downloadsCount: true,
   game: true,
