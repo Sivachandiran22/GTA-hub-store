@@ -26,6 +26,7 @@ interface ProductType {
   downloadsCount: number;
   rating: number;
   isFeatured: boolean;
+  isTrending?: boolean;
   isFree: boolean;
   category: { name: string; slug: string };
 }
@@ -264,17 +265,17 @@ export default function ShopContent() {
               <Link href="/custom-orders" className="btn btn--secondary mt-8">Order a custom build</Link>
             </div>
           ) : loading ? (
-            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
               {[...Array(6)].map((_, i) => (
                 <div key={i}>
-                  <div className="aspect-video rounded-xl bg-surface" />
+                  <div className="aspect-square rounded-xl bg-surface" />
                   <div className="mt-4 h-5 w-3/4 rounded bg-surface" />
                   <div className="mt-2 h-4 w-1/2 rounded bg-surface" />
                 </div>
               ))}
             </div>
           ) : products.length > 0 ? (
-            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((p) => (
                 <ProductCard key={p.id} product={p as any} />
               ))}
