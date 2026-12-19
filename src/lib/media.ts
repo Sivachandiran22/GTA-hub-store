@@ -37,6 +37,7 @@ export const productCardSelect = {
   isFree: true,
   isFeatured: true,
   isTrending: true,
+  previewUrl: true,
   rating: true,
   downloadsCount: true,
   game: true,
@@ -51,6 +52,13 @@ export const productCardSelect = {
   category: { select: { name: true, slug: true } },
   tags: { select: { tagName: true } },
 } satisfies Prisma.ProductSelect;
+
+/** Only a normal https address is accepted as an animated preview; anything else clears it. */
+export function cleanPreviewUrl(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  return /^https:\/\/[^\s"'<>]+$/i.test(s) && s.length <= 1000 ? s : null;
+}
 
 export function withCardImage<T extends { id: string; updatedAt: Date | string }>(p: T) {
   return { ...p, thumbnailUrl: productImage(p) };

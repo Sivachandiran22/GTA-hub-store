@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/jwt';
-import { productCardSelect, withCardImage } from '@/lib/media';
+import { cleanPreviewUrl, productCardSelect, withCardImage } from '@/lib/media';
 import { parseInrInput } from '@/lib/currency';
 import { BRAND } from '@/lib/brand';
 import { ENGINE_IDS } from '@/lib/catalog';
@@ -135,6 +135,7 @@ export async function POST(request: Request) {
       model3dUrl,
       categoryId,
       thumbnailUrl,
+      previewUrl,
       version,
       downloadSize,
       requirements,
@@ -176,6 +177,7 @@ export async function POST(request: Request) {
         model3dUrl: model3dUrl || null,
         categoryId,
         thumbnailUrl,
+        previewUrl: cleanPreviewUrl(previewUrl),
         version: version || '1.0.0',
         downloadSize: downloadSize || '0 MB',
         requirements,

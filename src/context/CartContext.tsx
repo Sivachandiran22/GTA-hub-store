@@ -14,6 +14,8 @@ export interface Product {
   priceInr?: number | null;
   salePriceInr?: number | null;
   thumbnailUrl: string;
+  /** Animated GIF/WebP shown on hover. */
+  previewUrl?: string | null;
   category: { name: string; slug: string };
   downloadSize?: string;
   version?: string;
