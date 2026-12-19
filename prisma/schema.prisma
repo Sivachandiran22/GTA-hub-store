@@ -52,6 +52,8 @@ model Product {
   categoryId         String
   category           Category         @relation(fields: [categoryId], references: [id])
   thumbnailUrl       String
+  /// An animated GIF or WebP that plays on hover in the tiles and first on the product page.
+  previewUrl         String?
   version            String           @default("1.0.0")
   downloadSize       String           @default("0MB")
   requirements       String?

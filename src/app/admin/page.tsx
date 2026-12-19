@@ -129,6 +129,8 @@ export default function AdminDashboard() {
 
   // File upload state variables
   const [thumbnailUploading, setThumbnailUploading] = useState(false);
+  const [formPreview, setFormPreview] = useState('');
+  const [previewUploading, setPreviewUploading] = useState(false);
   const [zipUploading, setZipUploading] = useState(false);
 
   const [formSuccess, setFormSuccess] = useState(false);
@@ -331,6 +333,7 @@ export default function AdminDashboard() {
     setFormEngines(Array.isArray(p.engines) ? p.engines : []);
     setFormZip(p.zipUrl || '');
     setFormModel3dUrl(p.model3dUrl || '');
+    setFormPreview(p.previewUrl || '');
     
     setEditingSlug(p.slug);
     setActiveSubTab('add-product');
@@ -358,6 +361,7 @@ export default function AdminDashboard() {
     setFormGame('GTA5');
     setFormEngines([]);
     setFormModel3dUrl('');
+    setFormPreview('');
     
     localStorage.removeItem('gta_hub_admin_draft');
     setFormSuccess(false);
@@ -400,6 +404,7 @@ export default function AdminDashboard() {
           model3dUrl: formModel3dUrl || null,
           categoryId: formCategory,
           thumbnailUrl: formThumbnail,
+          previewUrl: formPreview || null,
           version: formVersion,
           downloadSize: formSize,
           requirements: formRequirements || null,
@@ -442,6 +447,7 @@ export default function AdminDashboard() {
         setFormGame('GTA5');
         setFormEngines([]);
         setFormModel3dUrl('');
+        setFormPreview('');
         
         // Refresh catalog lists
         const catRes = await fetch('/api/products');
@@ -647,15 +653,35 @@ export default function AdminDashboard() {
       img.src = url;
     });
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'thumbnail' | 'zip') => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'thumbnail' | 'zip' | 'preview') => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
+    if (type === 'preview') {
+      if (file.type !== 'image/gif' && file.type !== 'image/webp') {
+        alert('Choose an animated GIF or WebP file.');
+        return;
+      }
+      setPreviewUploading(true);
+      try {
+        // uploaded as it is: shrinking it on a canvas would keep only the first frame
+        const result = await uploadToStorage(file, file.name, 'image');
+        setFormPreview(result.value);
+      } catch (err) {
+        console.error('Animation upload failed', err);
+        alert(`Animation upload failed: ${(err as Error).message}`);
+      } finally {
+        setPreviewUploading(false);
+      }
+      return;
+    }
+
     if (type === 'thumbnail') {
       setThumbnailUploading(true);
       try {
-        const blob = await compressImage(file);
+        // a GIF is kept as it is, so it stays animated
+        const blob = file.type === 'image/gif' ? file : await compressImage(file);
         const name = blob === file ? file.name : file.name.replace(/\.[^.]+$/, '') + '.webp';
         const result = await uploadToStorage(blob, name, 'image');
         setFormThumbnail(result.value);
@@ -840,6 +866,7 @@ export default function AdminDashboard() {
         }
         if (draft.game) setFormGame(draft.game);
         if (draft.model3dUrl) setFormModel3dUrl(draft.model3dUrl);
+        if (draft.preview) setFormPreview(draft.preview);
       }
     } catch (err) {
       console.error('Failed to restore draft from localStorage', err);
@@ -868,14 +895,15 @@ export default function AdminDashboard() {
         isFeatured: formIsFeatured,
         isFree: formIsFree,
         game: formGame,
-        model3dUrl: formModel3dUrl
+        model3dUrl: formModel3dUrl,
+        preview: formPreview
       };
       localStorage.setItem('gta_hub_admin_draft', JSON.stringify(draft));
     }
   }, [
     formTitle, formSlug, formShortDesc, formLongDesc, formPrice, formSalePrice, formPriceInr, formSalePriceInr,
     formCategory, formThumbnail, formVersion, formSize, formRequirements, formGuide,
-    formZip, formIsFeatured, formIsFree, formGame, formModel3dUrl
+    formZip, formIsFeatured, formIsFree, formGame, formModel3dUrl, formPreview
   ]);
 
   // Auto-fetch file size when the ZIP URL is updated (e.g. pasted Google Drive / Dropbox link)
@@ -923,6 +951,7 @@ export default function AdminDashboard() {
       setFormIsFree(false);
       setFormGame('GTA5');
       setFormEngines([]);
+      setFormPreview('');
     }
   };
 
@@ -1637,6 +1666,42 @@ export default function AdminDashboard() {
                       className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-[11px] text-white focus:border-brand-green focus:outline-none font-mono"
                     />
                   </div>
+                </div>
+
+                {/* Animated preview: plays on hover in the shop tiles and first on the product page */}
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold uppercase text-gray-400">Animation (GIF or animated WebP, optional)</label>
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="text"
+                      placeholder="Upload a GIF of the ped moving, under 3 MB is best"
+                      value={formPreview}
+                      onChange={(e) => setFormPreview(e.target.value)}
+                      className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-[11px] text-white focus:border-brand-green focus:outline-none font-mono"
+                    />
+                    <label className="rounded bg-brand-green px-3 py-2.5 text-[10px] font-bold text-black uppercase cursor-pointer hover:bg-opacity-90 flex-shrink-0 flex items-center justify-center min-w-[70px]">
+                      {previewUploading ? '...' : 'Browse'}
+                      <input
+                        type="file"
+                        accept="image/gif,image/webp"
+                        disabled={previewUploading}
+                        onChange={(e) => handleFileUpload(e, 'preview')}
+                        className="hidden"
+                      />
+                    </label>
+                    {formPreview && (
+                      <button
+                        type="button"
+                        onClick={() => setFormPreview('')}
+                        className="rounded border border-white/10 px-3 py-2.5 text-[10px] font-bold uppercase text-gray-300 hover:text-white flex-shrink-0"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  {formPreview && (
+                    <img src={formPreview} alt="Animation preview" className="mt-2 h-28 w-28 rounded border border-white/10 object-cover" />
+                  )}
                 </div>
 
                 {formError && (

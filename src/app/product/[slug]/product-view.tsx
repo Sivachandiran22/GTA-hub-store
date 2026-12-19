@@ -48,6 +48,7 @@ interface ProductDetailsType extends Product {
   tags: Array<{ id: string; tagName: string }>;
   reviews: ReviewWithUser[];
   model3dUrl?: string | null;
+  previewUrl?: string | null;
 }
 
 export default function ProductView({
@@ -66,7 +67,7 @@ export default function ProductView({
   const [related, setRelated] = useState<ProductDetailsType[]>(initial?.related ?? []);
   const [loading, setLoading] = useState(!initial);
   const [activeTab, setActiveTab] = useState<'description' | 'requirements' | 'installation'>('description');
-  const [activeImage, setActiveImage] = useState<string>(initial?.product.thumbnailUrl ?? '');
+  const [activeImage, setActiveImage] = useState<string>(initial?.product.previewUrl || initial?.product.thumbnailUrl || '');
   const [show3d, setShow3d] = useState(false);
   
   // Review form states
@@ -85,7 +86,7 @@ export default function ProductView({
         
         if (res.ok && data.product) {
           setProduct(data.product);
-          setActiveImage(data.product.thumbnailUrl);
+          setActiveImage(data.product.previewUrl || data.product.thumbnailUrl);
           setLoading(false); // Instantly render page modules to the user
 
           // Fetch related products in the same category in the background
@@ -216,7 +217,13 @@ export default function ProductView({
                 style={{ width: '100%', height: '100%', outline: 'none' }}
               />
             ) : (
-              <img src={activeImage} alt={product.title} fetchPriority="high" />
+              <img
+                src={activeImage}
+                alt={product.title}
+                fetchPriority="high"
+                // the animation is square, so it is shown whole instead of cropped to the wide frame
+                style={activeImage === product.previewUrl ? { objectFit: 'contain' } : undefined}
+              />
             )}
             {product.model3dUrl && (
               <button onClick={() => setShow3d(!show3d)} className="btn btn--secondary absolute bottom-4 right-4">
@@ -225,9 +232,13 @@ export default function ProductView({
             )}
           </div>
 
-          {product.gallery && product.gallery.length > 0 && (
+          {(product.previewUrl || (product.gallery && product.gallery.length > 0)) && (
             <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
-              {[{ id: 'main', imageUrl: product.thumbnailUrl }, ...product.gallery].map((img) => (
+              {[
+                ...(product.previewUrl ? [{ id: 'animation', imageUrl: product.previewUrl }] : []),
+                { id: 'main', imageUrl: product.thumbnailUrl },
+                ...(product.gallery || []),
+              ].map((img) => (
                 <button
                   key={img.id}
                   onClick={() => { setShow3d(false); setActiveImage(img.imageUrl); }}

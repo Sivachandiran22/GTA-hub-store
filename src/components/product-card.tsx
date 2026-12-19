@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useCart, Product } from '@/context/CartContext';
-import { Check, Plus } from 'lucide-react';
+import { Check, Play, Plus } from 'lucide-react';
 import FormattedPrice from '@/components/formatted-price';
 
 interface ProductCardProps {
@@ -20,6 +20,11 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const { addToCart, isInCart } = useCart();
   const inCart = isInCart(product.id);
+  // the animation is only fetched once the pointer is over the tile, so the shop stays fast
+  const [playing, setPlaying] = useState(false);
+  const preview = product.previewUrl || null;
+  const start = () => preview && setPlaying(true);
+  const stop = () => setPlaying(false);
   const onSale = product.salePrice !== null && !product.isFree;
   const percentOff =
     onSale && product.price > 0 ? Math.round((1 - (product.salePrice as number) / product.price) * 100) : 0;
@@ -35,7 +40,13 @@ export default function ProductCard({ product }: ProductCardProps) {
           : null;
 
   return (
-    <article className="card-link group flex h-full flex-col rounded-2xl border border-line bg-surface p-3 transition-colors hover:border-accent focus-within:border-accent">
+    <article
+      className="card-link group flex h-full flex-col rounded-2xl border border-line bg-surface p-3 transition-colors hover:border-accent focus-within:border-accent"
+      onMouseEnter={start}
+      onMouseLeave={stop}
+      onFocus={start}
+      onBlur={stop}
+    >
       <Link
         href={`/product/${product.slug}`}
         className="photo relative block aspect-square rounded-xl"
@@ -49,6 +60,17 @@ export default function ProductCard({ product }: ProductCardProps) {
             (e.target as HTMLImageElement).style.visibility = 'hidden';
           }}
         />
+        {preview && playing && (
+          <img src={preview} alt="" className="absolute inset-0" />
+        )}
+        {preview && (
+          <span
+            className={`pointer-events-none absolute left-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-opacity ${playing ? 'opacity-0' : 'opacity-100'}`}
+            aria-hidden="true"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+          </span>
+        )}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-center justify-center bg-black/55 text-[14px] font-semibold uppercase tracking-wider text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
           View mod
         </span>
