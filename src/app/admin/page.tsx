@@ -5,6 +5,7 @@ import { useCurrency } from '@/context/CurrencyContext';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { GAMES, ENGINES, ASSET_SEGMENT, WORKS_ON, gameById, worksOnOf } from '@/lib/catalog';
+import { youtubeId } from '@/lib/portfolio';
 import { 
   ShieldAlert, 
   DollarSign, 
@@ -130,6 +131,7 @@ export default function AdminDashboard() {
   // File upload state variables
   const [thumbnailUploading, setThumbnailUploading] = useState(false);
   const [formPreview, setFormPreview] = useState('');
+  const [formVideo, setFormVideo] = useState('');
   const [formWorksOn, setFormWorksOn] = useState<string>('both');
   const [previewUploading, setPreviewUploading] = useState(false);
   const [zipUploading, setZipUploading] = useState(false);
@@ -335,6 +337,7 @@ export default function AdminDashboard() {
     setFormZip(p.zipUrl || '');
     setFormModel3dUrl(p.model3dUrl || '');
     setFormPreview(p.previewUrl || '');
+    setFormVideo(p.videoUrl || '');
     setFormWorksOn(worksOnOf(p).id);
     
     setEditingSlug(p.slug);
@@ -364,6 +367,7 @@ export default function AdminDashboard() {
     setFormEngines([]);
     setFormModel3dUrl('');
     setFormPreview('');
+    setFormVideo('');
     setFormWorksOn('both');
     
     localStorage.removeItem('gta_hub_admin_draft');
@@ -408,6 +412,7 @@ export default function AdminDashboard() {
           categoryId: formCategory,
           thumbnailUrl: formThumbnail,
           previewUrl: formPreview || null,
+          videoUrl: formVideo || null,
           worksOn: formWorksOn,
           version: formVersion,
           downloadSize: formSize,
@@ -452,6 +457,7 @@ export default function AdminDashboard() {
         setFormEngines([]);
         setFormModel3dUrl('');
         setFormPreview('');
+        setFormVideo('');
         setFormWorksOn('both');
         
         // Refresh catalog lists
@@ -872,6 +878,7 @@ export default function AdminDashboard() {
         if (draft.game) setFormGame(draft.game);
         if (draft.model3dUrl) setFormModel3dUrl(draft.model3dUrl);
         if (draft.preview) setFormPreview(draft.preview);
+        if (draft.video) setFormVideo(draft.video);
         if (draft.worksOn) setFormWorksOn(draft.worksOn);
       }
     } catch (err) {
@@ -903,6 +910,7 @@ export default function AdminDashboard() {
         game: formGame,
         model3dUrl: formModel3dUrl,
         preview: formPreview,
+        video: formVideo,
         worksOn: formWorksOn
       };
       localStorage.setItem('gta_hub_admin_draft', JSON.stringify(draft));
@@ -910,7 +918,7 @@ export default function AdminDashboard() {
   }, [
     formTitle, formSlug, formShortDesc, formLongDesc, formPrice, formSalePrice, formPriceInr, formSalePriceInr,
     formCategory, formThumbnail, formVersion, formSize, formRequirements, formGuide,
-    formZip, formIsFeatured, formIsFree, formGame, formModel3dUrl, formPreview, formWorksOn
+    formZip, formIsFeatured, formIsFree, formGame, formModel3dUrl, formPreview, formVideo, formWorksOn
   ]);
 
   // Auto-fetch file size when the ZIP URL is updated (e.g. pasted Google Drive / Dropbox link)
@@ -959,6 +967,7 @@ export default function AdminDashboard() {
       setFormGame('GTA5');
       setFormEngines([]);
       setFormPreview('');
+      setFormVideo('');
       setFormWorksOn('both');
     }
   };
@@ -1686,6 +1695,22 @@ export default function AdminDashboard() {
                       className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-[11px] text-white focus:border-brand-green focus:outline-none font-mono"
                     />
                   </div>
+                </div>
+
+                {/* YouTube video: a tile under the main picture on the product page */}
+                <div className="space-y-1">
+                  <label htmlFor="form-video" className="text-[10px] font-bold uppercase text-gray-400">YouTube video link (optional)</label>
+                  <input
+                    id="form-video"
+                    type="text"
+                    placeholder="https://youtu.be/..."
+                    value={formVideo}
+                    onChange={(e) => setFormVideo(e.target.value)}
+                    className="w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-[11px] text-white focus:border-brand-green focus:outline-none font-mono"
+                  />
+                  {formVideo.trim() && !youtubeId(formVideo) && (
+                    <p className="text-[11px] text-brand-orange">This is not a YouTube video link, so it will not be saved.</p>
+                  )}
                 </div>
 
                 {/* Animated preview: plays on hover in the shop tiles and first on the product page */}
