@@ -302,6 +302,7 @@ function Footer() {
             <p className="display t-h2 text-ink max-w-[14ch]">Mods and models, made to be used.</p>
             <Link href={MAIN_ACTION.href} className="btn btn--primary mt-8">{MAIN_ACTION.label}</Link>
             <p className="mt-6"><a href={`mailto:${BRAND.supportEmail}`} className="link text-lg">{BRAND.supportEmail}</a></p>
+            <p className="mt-3"><a href={BRAND.youtubeUrl} target="_blank" rel="noopener noreferrer" className="link text-lg">Watch on YouTube</a></p>
           </div>
           {cols.map((c) => (
             <div key={c.title} className="lg:col-span-2 lg:col-start-auto">

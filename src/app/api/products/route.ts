@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/jwt';
 import { cleanPreviewUrl, productCardSelect, withCardImage } from '@/lib/media';
 import { parseInrInput } from '@/lib/currency';
@@ -192,6 +193,10 @@ export async function POST(request: Request) {
         seoDescription: shortDescription,
       },
     });
+
+    // show the change on the cached pages straight away instead of after a few minutes
+    revalidatePath('/');
+    revalidatePath(`/product/${product.slug}`);
 
     return NextResponse.json({ message: 'Product created successfully', product }, { status: 201 });
   } catch (err) {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/jwt';
 import { toPublicProduct } from '@/lib/public-product';
 import { cleanPreviewUrl, galleryImage, productImage, publicImage } from '@/lib/media';
@@ -95,6 +96,10 @@ export async function DELETE(
       where: { slug }
     });
 
+    // show the change on the cached pages straight away instead of after a few minutes
+    revalidatePath('/');
+    revalidatePath(`/product/${slug}`);
+
     return NextResponse.json({ message: 'Product deleted successfully' });
   } catch (err) {
     console.error('Delete product API error:', err);
@@ -169,6 +174,11 @@ export async function PATCH(
       where: { slug },
       data
     });
+
+    // show the change on the cached pages straight away instead of after a few minutes
+    revalidatePath('/');
+    revalidatePath(`/product/${slug}`);
+    if (updated.slug !== slug) revalidatePath(`/product/${updated.slug}`);
 
     return NextResponse.json({ message: 'Product updated successfully', product: updated });
   } catch (err) {
