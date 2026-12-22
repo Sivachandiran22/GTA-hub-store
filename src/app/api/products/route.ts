@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/jwt';
 import { cleanPreviewUrl, productCardSelect, withCardImage } from '@/lib/media';
 import { parseInrInput } from '@/lib/currency';
 import { BRAND } from '@/lib/brand';
-import { ENGINE_IDS } from '@/lib/catalog';
+import { ENGINE_IDS, worksOnData } from '@/lib/catalog';
 import prisma from '@/lib/db';
 
 export async function GET(request: Request) {
@@ -179,6 +179,7 @@ export async function POST(request: Request) {
         categoryId,
         thumbnailUrl,
         previewUrl: cleanPreviewUrl(previewUrl),
+        ...worksOnData(body.worksOn),
         version: version || '1.0.0',
         downloadSize: downloadSize || '0 MB',
         requirements,

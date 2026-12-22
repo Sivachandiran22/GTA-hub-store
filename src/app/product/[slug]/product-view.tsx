@@ -8,7 +8,7 @@ import { useCart, Product } from '@/context/CartContext';
 
 import { useAuth } from '@/context/AuthContext';
 import FormattedPrice from '@/components/formatted-price';
-import { ASSET_SEGMENT, engineLabel, gameById } from '@/lib/catalog';
+import { ASSET_SEGMENT, engineLabel, gameById, worksOnOf } from '@/lib/catalog';
 import { Check } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 
@@ -173,7 +173,7 @@ export default function ProductView({
     ['File size', product.downloadSize ?? ''],
     ...(game?.gtaCompat
       ? ([
-          ['Works on', 'FiveM and single player'],
+          ['Works on', worksOnOf(product).label],
         ] as Array<[string, string]>)
       : product.game === ASSET_SEGMENT
         ? ([['Formats', product.engines?.length ? product.engines.map(engineLabel).join(', ') : 'See the description']] as Array<[string, string]>)
