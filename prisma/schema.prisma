@@ -54,6 +54,8 @@ model Product {
   thumbnailUrl       String
   /// An animated GIF or WebP that plays on hover in the tiles and first on the product page.
   previewUrl         String?
+  /// A YouTube link, shown as a video tile on the product page.
+  videoUrl           String?
   version            String           @default("1.0.0")
   downloadSize       String           @default("0MB")
   requirements       String?

@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/jwt';
 import { toPublicProduct } from '@/lib/public-product';
 import { cleanPreviewUrl, galleryImage, productImage, publicImage } from '@/lib/media';
 import { ENGINE_IDS, worksOnData } from '@/lib/catalog';
+import { cleanYoutubeUrl } from '@/lib/portfolio';
 import prisma from '@/lib/db';
 import { parseInrInput } from '@/lib/currency';
 
@@ -144,6 +145,7 @@ export async function PATCH(
     if (body.categoryId !== undefined) data.categoryId = body.categoryId;
     if (body.thumbnailUrl !== undefined) data.thumbnailUrl = body.thumbnailUrl;
     if (body.previewUrl !== undefined) data.previewUrl = cleanPreviewUrl(body.previewUrl);
+    if (body.videoUrl !== undefined) data.videoUrl = cleanYoutubeUrl(body.videoUrl);
     Object.assign(data, worksOnData(body.worksOn));
     if (body.version !== undefined) data.version = body.version;
     if (body.downloadSize !== undefined) data.downloadSize = body.downloadSize;

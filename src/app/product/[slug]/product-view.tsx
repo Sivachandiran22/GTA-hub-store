@@ -9,7 +9,8 @@ import { useCart, Product } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import FormattedPrice from '@/components/formatted-price';
 import { ASSET_SEGMENT, engineLabel, gameById, worksOnOf } from '@/lib/catalog';
-import { Check } from 'lucide-react';
+import { Check, Play } from 'lucide-react';
+import { youtubeId } from '@/lib/portfolio';
 import { BRAND } from '@/lib/brand';
 
 const BRAND_NAME = BRAND.name;
@@ -49,6 +50,7 @@ interface ProductDetailsType extends Product {
   reviews: ReviewWithUser[];
   model3dUrl?: string | null;
   previewUrl?: string | null;
+  videoUrl?: string | null;
 }
 
 export default function ProductView({
@@ -69,6 +71,7 @@ export default function ProductView({
   const [activeTab, setActiveTab] = useState<'description' | 'requirements' | 'installation'>('description');
   const [activeImage, setActiveImage] = useState<string>(initial?.product.previewUrl || initial?.product.thumbnailUrl || '');
   const [show3d, setShow3d] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
   
   // Review form states
   const [reviewRating, setReviewRating] = useState(5);
@@ -168,6 +171,7 @@ export default function ProductView({
 
   const alreadyInCart = isInCart(product.id);
   const game = gameById(product.game);
+  const videoId = youtubeId(product.videoUrl);
   const onSale = product.salePrice !== null && !product.isFree;
   const specs: Array<[string, string]> = [
     ['File size', product.downloadSize ?? ''],
@@ -205,7 +209,16 @@ export default function ProductView({
         {/* the screenshot, the gallery and the 3D view */}
         <div className="lg:col-span-7">
           <div className="photo relative aspect-video rounded-2xl">
-            {show3d && product.model3dUrl ? (
+            {showVideo && videoId ? (
+              // loaded only after a click, so the page stays fast and YouTube sets nothing before that
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+                title={`${product.title} video`}
+                className="h-full w-full"
+                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : show3d && product.model3dUrl ? (
               <model-viewer
                 src={`/api/proxy-model?url=${encodeURIComponent(product.model3dUrl)}#model.glb`}
                 camera-controls
@@ -225,14 +238,14 @@ export default function ProductView({
                 style={activeImage === product.previewUrl ? { objectFit: 'contain' } : undefined}
               />
             )}
-            {product.model3dUrl && (
+            {product.model3dUrl && !showVideo && (
               <button onClick={() => setShow3d(!show3d)} className="btn btn--secondary absolute bottom-4 right-4">
                 {show3d ? 'Show the picture' : 'Turn it in 3D'}
               </button>
             )}
           </div>
 
-          {(product.previewUrl || (product.gallery && product.gallery.length > 0)) && (
+          {(videoId || product.previewUrl || (product.gallery && product.gallery.length > 0)) && (
             <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
               {[
                 ...(product.previewUrl ? [{ id: 'animation', imageUrl: product.previewUrl }] : []),
@@ -241,16 +254,33 @@ export default function ProductView({
               ].map((img) => (
                 <button
                   key={img.id}
-                  onClick={() => { setShow3d(false); setActiveImage(img.imageUrl); }}
+                  onClick={() => { setShow3d(false); setShowVideo(false); setActiveImage(img.imageUrl); }}
                   aria-label="Show this picture"
-                  aria-pressed={activeImage === img.imageUrl}
+                  aria-pressed={!showVideo && activeImage === img.imageUrl}
                   className={`h-16 w-28 flex-none overflow-hidden rounded-lg ring-1 transition ${
-                    activeImage === img.imageUrl ? 'ring-ink' : 'ring-line opacity-70 hover:opacity-100'
+                    !showVideo && activeImage === img.imageUrl ? 'ring-ink' : 'ring-line opacity-70 hover:opacity-100'
                   }`}
                 >
                   <img src={img.imageUrl} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
+              {videoId && (
+                <button
+                  onClick={() => { setShow3d(false); setShowVideo(true); }}
+                  aria-label="Play the video"
+                  aria-pressed={showVideo}
+                  className={`relative h-16 w-28 flex-none overflow-hidden rounded-lg ring-1 transition ${
+                    showVideo ? 'ring-ink' : 'ring-line hover:ring-ink'
+                  }`}
+                >
+                  <img src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`} alt="" className="h-full w-full object-cover" />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/30" aria-hidden="true">
+                    <span className="inline-flex h-7 w-10 items-center justify-center rounded-lg bg-[#ff0033] text-white">
+                      <Play className="h-4 w-4 fill-current" />
+                    </span>
+                  </span>
+                </button>
+              )}
             </div>
           )}
         </div>

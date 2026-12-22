@@ -50,9 +50,21 @@ export function cleanPortfolioInput(body: Record<string, unknown>, requireAll: b
   return { data };
 }
 
+/** The video id in a YouTube watch, share, Shorts or embed link, or null. */
+export function youtubeId(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const m = url.match(/(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
 /** Turns a YouTube watch/short link into an embeddable URL, or returns null. */
 export function youtubeEmbed(url: string | null | undefined): string | null {
-  if (!url) return null;
-  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
-  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
+  const id = youtubeId(url);
+  return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+}
+
+/** Stores a clean link for a YouTube video; anything else clears it. */
+export function cleanYoutubeUrl(v: unknown): string | null {
+  const id = typeof v === 'string' ? youtubeId(v.trim()) : null;
+  return id ? `https://youtu.be/${id}` : null;
 }
