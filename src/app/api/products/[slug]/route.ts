@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/jwt';
 import { toPublicProduct } from '@/lib/public-product';
 import { cleanPreviewUrl, galleryImage, productImage, publicImage } from '@/lib/media';
-import { ENGINE_IDS } from '@/lib/catalog';
+import { ENGINE_IDS, worksOnData } from '@/lib/catalog';
 import prisma from '@/lib/db';
 import { parseInrInput } from '@/lib/currency';
 
@@ -144,6 +144,7 @@ export async function PATCH(
     if (body.categoryId !== undefined) data.categoryId = body.categoryId;
     if (body.thumbnailUrl !== undefined) data.thumbnailUrl = body.thumbnailUrl;
     if (body.previewUrl !== undefined) data.previewUrl = cleanPreviewUrl(body.previewUrl);
+    Object.assign(data, worksOnData(body.worksOn));
     if (body.version !== undefined) data.version = body.version;
     if (body.downloadSize !== undefined) data.downloadSize = body.downloadSize;
     if (body.requirements !== undefined) data.requirements = body.requirements;

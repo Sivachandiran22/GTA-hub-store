@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useCurrency } from '@/context/CurrencyContext';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { GAMES, ENGINES, ASSET_SEGMENT } from '@/lib/catalog';
+import { GAMES, ENGINES, ASSET_SEGMENT, WORKS_ON, gameById, worksOnOf } from '@/lib/catalog';
 import { 
   ShieldAlert, 
   DollarSign, 
@@ -130,6 +130,7 @@ export default function AdminDashboard() {
   // File upload state variables
   const [thumbnailUploading, setThumbnailUploading] = useState(false);
   const [formPreview, setFormPreview] = useState('');
+  const [formWorksOn, setFormWorksOn] = useState<string>('both');
   const [previewUploading, setPreviewUploading] = useState(false);
   const [zipUploading, setZipUploading] = useState(false);
 
@@ -334,6 +335,7 @@ export default function AdminDashboard() {
     setFormZip(p.zipUrl || '');
     setFormModel3dUrl(p.model3dUrl || '');
     setFormPreview(p.previewUrl || '');
+    setFormWorksOn(worksOnOf(p).id);
     
     setEditingSlug(p.slug);
     setActiveSubTab('add-product');
@@ -362,6 +364,7 @@ export default function AdminDashboard() {
     setFormEngines([]);
     setFormModel3dUrl('');
     setFormPreview('');
+    setFormWorksOn('both');
     
     localStorage.removeItem('gta_hub_admin_draft');
     setFormSuccess(false);
@@ -405,6 +408,7 @@ export default function AdminDashboard() {
           categoryId: formCategory,
           thumbnailUrl: formThumbnail,
           previewUrl: formPreview || null,
+          worksOn: formWorksOn,
           version: formVersion,
           downloadSize: formSize,
           requirements: formRequirements || null,
@@ -448,6 +452,7 @@ export default function AdminDashboard() {
         setFormEngines([]);
         setFormModel3dUrl('');
         setFormPreview('');
+        setFormWorksOn('both');
         
         // Refresh catalog lists
         const catRes = await fetch('/api/products');
@@ -867,6 +872,7 @@ export default function AdminDashboard() {
         if (draft.game) setFormGame(draft.game);
         if (draft.model3dUrl) setFormModel3dUrl(draft.model3dUrl);
         if (draft.preview) setFormPreview(draft.preview);
+        if (draft.worksOn) setFormWorksOn(draft.worksOn);
       }
     } catch (err) {
       console.error('Failed to restore draft from localStorage', err);
@@ -896,14 +902,15 @@ export default function AdminDashboard() {
         isFree: formIsFree,
         game: formGame,
         model3dUrl: formModel3dUrl,
-        preview: formPreview
+        preview: formPreview,
+        worksOn: formWorksOn
       };
       localStorage.setItem('gta_hub_admin_draft', JSON.stringify(draft));
     }
   }, [
     formTitle, formSlug, formShortDesc, formLongDesc, formPrice, formSalePrice, formPriceInr, formSalePriceInr,
     formCategory, formThumbnail, formVersion, formSize, formRequirements, formGuide,
-    formZip, formIsFeatured, formIsFree, formGame, formModel3dUrl, formPreview
+    formZip, formIsFeatured, formIsFree, formGame, formModel3dUrl, formPreview, formWorksOn
   ]);
 
   // Auto-fetch file size when the ZIP URL is updated (e.g. pasted Google Drive / Dropbox link)
@@ -952,6 +959,7 @@ export default function AdminDashboard() {
       setFormGame('GTA5');
       setFormEngines([]);
       setFormPreview('');
+      setFormWorksOn('both');
     }
   };
 
@@ -1514,6 +1522,18 @@ export default function AdminDashboard() {
                         <option key={g.id} value={g.id}>{g.label}</option>
                       ))}
                     </select>
+                    {gameById(formGame)?.gtaCompat && (
+                      <select
+                        aria-label="Works on"
+                        value={formWorksOn}
+                        onChange={(e) => setFormWorksOn(e.target.value)}
+                        className="mt-2 w-full rounded bg-black/60 border border-white/10 px-3 py-2.5 text-white focus:border-brand-green focus:outline-none"
+                      >
+                        {WORKS_ON.map((w) => (
+                          <option key={w.id} value={w.id}>Works on: {w.label}</option>
+                        ))}
+                      </select>
+                    )}
                     {formGame === ASSET_SEGMENT && (
                       <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1">
                         {ENGINES.map((eng) => (

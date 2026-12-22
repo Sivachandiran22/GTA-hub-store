@@ -39,3 +39,24 @@ export function engineLabel(id: string): string {
 }
 
 export const ENGINE_IDS: string[] = ENGINES.map((e) => e.id);
+
+/** Where a GTA V mod runs. Stored as "No" in the compatibility column of the side it does not run on. */
+export const WORKS_ON = [
+  { id: 'both', label: 'FiveM and single player' },
+  { id: 'single', label: 'Single player (story mode) only' },
+  { id: 'fivem', label: 'FiveM only' },
+] as const;
+
+export function worksOnOf(p: { compatibilityGta?: string | null; compatibilityFivem?: string | null }) {
+  const id = p.compatibilityFivem === 'No' ? 'single' : p.compatibilityGta === 'No' ? 'fivem' : 'both';
+  return WORKS_ON.find((w) => w.id === id)!;
+}
+
+/** The compatibility columns for a choice, or nothing when the value is not one of them. */
+export function worksOnData(v: unknown): { compatibilityGta?: string; compatibilityFivem?: string } {
+  if (!WORKS_ON.some((w) => w.id === v)) return {};
+  return {
+    compatibilityGta: v === 'fivem' ? 'No' : 'v1.0.2802',
+    compatibilityFivem: v === 'single' ? 'No' : 'Build 2699',
+  };
+}
