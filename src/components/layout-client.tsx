@@ -276,6 +276,7 @@ function Footer() {
       title: 'Studio',
       links: [
         { name: 'Custom orders', href: '/custom-orders' },
+        { name: '3D services', href: '/3d-services' },
         { name: 'Portfolio', href: '/portfolio' },
         { name: 'Install guides', href: '/blog' },
       ],
