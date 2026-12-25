@@ -92,18 +92,20 @@ function Navigation() {
           <BrandLogo />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
+        <nav aria-label="Main" className="hidden lg:flex items-center 2xl:gap-1">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? 'page' : undefined}
-              className={`relative whitespace-nowrap px-3 py-2 text-[15px] transition-colors ${
+              className={`relative whitespace-nowrap px-2 py-2 text-[15px] transition-colors 2xl:px-3 ${
+                l.href === '/' ? 'hidden' : '' // the logo also goes home
+              } ${
                 isActive(l.href) ? 'text-ink' : 'text-muted hover:text-ink'
               }`}
             >
               {l.name}
-              {isActive(l.href) && <span className="absolute inset-x-3 -bottom-px h-px bg-ink" />}
+              {isActive(l.href) && <span className="absolute inset-x-2 2xl:inset-x-3 -bottom-px h-px bg-ink" />}
             </Link>
           ))}
         </nav>
