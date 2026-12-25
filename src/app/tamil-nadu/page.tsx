@@ -5,12 +5,23 @@ import ReserveForm from './reserve-form';
 const title = 'Tamil Nadu map and buses for GTA V';
 const description = 'Cuddalore at real size and 11 Tamil Nadu buses for GTA V. Reserve a copy now and pay nothing until release.';
 
+const SHARE_IMAGE = { url: '/images/tamil-nadu/street.jpg', width: 960, height: 540, alt: 'Street in Cuddalore with painted houses and a Tamil shop board' };
+
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/tamil-nadu' },
-  // Draft: remove this line, and add the page to the menu and sitemap, when it is ready to launch.
-  robots: { index: false, follow: false },
+  // openGraph and twitter replace the site-wide ones instead of merging, so every field is set here
+  openGraph: {
+    title: `${title} | ${BRAND.name}`,
+    description,
+    url: '/tamil-nadu',
+    siteName: BRAND.name,
+    type: 'website',
+    locale: 'en_US',
+    images: [SHARE_IMAGE],
+  },
+  twitter: { card: 'summary_large_image', title: `${title} | ${BRAND.name}`, description, images: [SHARE_IMAGE] },
 };
 
 const img = (name: string) => `/images/tamil-nadu/${name}.jpg`;

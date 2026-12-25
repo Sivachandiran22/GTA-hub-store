@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { name: 'Home', href: '/' },
   { name: 'GTA V mods', href: '/shop?game=GTA5' },
   { name: '3D assets', href: '/shop?game=3D_MODEL' },
+  { name: 'Tamil Nadu', href: '/tamil-nadu' },
   { name: 'Custom orders', href: '/custom-orders' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'Support', href: '/contact' },
