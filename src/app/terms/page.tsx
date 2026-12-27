@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of service" updated="17 December 2026">
+    <LegalPage title="Terms of service" updated="28 December 2026">
       <section>
         <p>These terms apply when you use {BRAND.name} or buy from it. By creating an account or placing an order, you agree to them.</p>
+        <p>{BRAND.name} is operated by Rajeshwari Store.</p>
       </section>
       <section>
         <h2>Your account</h2>
