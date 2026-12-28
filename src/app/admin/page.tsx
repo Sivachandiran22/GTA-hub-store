@@ -318,6 +318,7 @@ export default function AdminDashboard() {
     setFormTitle(p.title);
     setFormSlug(p.slug);
     setFormShortDesc(p.shortDescription || '');
+    setFormLongDesc(p.longDescription || '');
     const isFree = p.isFree || p.price === 0;
     setFormPrice(isFree ? '0.00' : p.price.toString());
     setFormSalePrice(isFree ? '' : (p.salePrice ? p.salePrice.toString() : ''));
