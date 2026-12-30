@@ -125,7 +125,7 @@ export default async function HomePage() {
     },
     {
       q: 'Which ways can I pay?',
-      a: 'UPI, cards and netbanking in India, PayPal or a card from anywhere else, or UPI and USDT by hand. Prices show in your own currency; you are charged in rupees or US dollars.',
+      a: 'UPI, cards and netbanking in India, PayPal or a card from anywhere else, or USDT. Prices show in your own currency; you are charged in rupees or US dollars.',
     },
     {
       q: 'Do the mods work on FiveM and single player?',

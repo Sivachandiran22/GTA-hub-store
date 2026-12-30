@@ -20,7 +20,7 @@ export default function CheckoutPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   
-  const [paymentMethod, setPaymentMethod] = useState('UPI');
+  const [paymentMethod, setPaymentMethod] = useState(''); // chosen once the available methods are known
   const [refNo, setRefNo] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -67,21 +67,23 @@ export default function CheckoutPage() {
   useEffect(() => {
     fetch('/api/payments/config')
       .then((r) => r.json())
-      .then((cfg: PayConfig) => {
-        setPayConfig(cfg);
-        setPaymentMethod((m) => (m === 'UPI' ? (cfg.razorpay ? 'RAZORPAY' : cfg.paypal ? 'PAYPAL' : 'UPI') : m));
-      })
-      .catch(() => setPayConfig({ razorpay: null, paypal: null }));
+      .then((cfg: PayConfig) => setPayConfig(cfg))
+      .catch(() => {
+        setPayConfig({ razorpay: null, paypal: null, manualUpi: false });
+        setError('Some payment methods could not load. Refresh the page to see them all.');
+      });
   }, []);
 
-  const defaultPaidMethod = payConfig?.razorpay ? 'RAZORPAY' : payConfig?.paypal ? 'PAYPAL' : 'UPI';
+  const defaultPaidMethod = !payConfig
+    ? ''
+    : payConfig.razorpay ? 'RAZORPAY' : payConfig.paypal ? 'PAYPAL' : payConfig.manualUpi ? 'UPI' : 'USDT';
 
   // Auto-select FREE payment method for $0 transactions
   useEffect(() => {
     if (total === 0) {
       setPaymentMethod('FREE');
       setRefNo('');
-    } else if (paymentMethod === 'FREE') {
+    } else if (paymentMethod === 'FREE' || paymentMethod === '') {
       setPaymentMethod(defaultPaidMethod);
     }
   }, [total, paymentMethod, defaultPaidMethod]);
@@ -294,8 +296,8 @@ export default function CheckoutPage() {
   const methods = [
     ...(payConfig?.razorpay ? [{ id: 'RAZORPAY', name: 'UPI, cards, netbanking', note: 'Instant, India' }] : []),
     ...(payConfig?.paypal ? [{ id: 'PAYPAL', name: 'PayPal or card', note: 'Instant, worldwide' }] : []),
-    { id: 'UPI', name: 'UPI by hand', note: 'Checked in 5 to 15 min' },
-    { id: 'USDT', name: 'USDT (TRC-20)', note: 'Checked in 5 to 15 min' },
+    ...(payConfig?.manualUpi ? [{ id: 'UPI', name: 'Manual UPI with admin approval', note: 'Checked in 5 to 15 min' }] : []),
+    ...(payConfig ? [{ id: 'USDT', name: 'USDT (TRC-20)', note: 'Checked in 5 to 15 min' }] : []),
   ];
 
   return (
@@ -443,13 +445,15 @@ export default function CheckoutPage() {
                 <div ref={paypalBoxRef} className="min-h-[50px] rounded-xl bg-white p-3" style={{ colorScheme: 'light' }} />
               </div>
             ) : (
-              <button type="submit" form="checkout-form" disabled={submitting} className="btn btn--primary w-full">
+              <button type="submit" form="checkout-form" disabled={submitting || (total > 0 && !paymentMethod)} className="btn btn--primary w-full">
                 {submitting
                   ? 'Working'
                   : total === 0
                   ? 'Claim your free files'
                   : paymentMethod === 'RAZORPAY'
                   ? `Pay ${formatInr(totalInr)}`
+                  : !paymentMethod
+                  ? 'Loading payment methods'
                   : 'Send payment reference'}
               </button>
             )}
@@ -463,6 +467,7 @@ export default function CheckoutPage() {
 interface PayConfig {
   razorpay: { keyId: string; testMode: boolean } | null;
   paypal: { clientId: string; testMode: boolean } | null;
+  manualUpi: boolean;
 }
 
 interface RazorpayInstance {
