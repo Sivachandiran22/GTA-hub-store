@@ -177,6 +177,13 @@ model Coupon {
   expiresAt          DateTime?
 }
 
+/// Shop switches an admin can change without a deploy, e.g. manualUpi = "on" / "off".
+model StoreSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
 model SupportTicket {
   id        String   @id @default(uuid())
   userId    String

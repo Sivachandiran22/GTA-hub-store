@@ -5,6 +5,7 @@ import { getAuthUser } from '@/lib/jwt';
 import { sendOrderNotification } from '@/lib/notifications';
 import { itemPrice, newOrderNumber, priceCart } from '@/lib/pricing';
 import { fulfillOrder, getOrderDownloads } from '@/lib/fulfill';
+import { isManualUpiOn } from '@/lib/settings';
 
 /** Manual payments (pay, then an admin approves). Razorpay/PayPal go through /api/payments. */
 const MANUAL_METHODS = ['UPI', 'USDT'];
@@ -29,6 +30,9 @@ export async function POST(request: Request) {
     // instead of being auto-completed.
     if (!isFreeOrder && !MANUAL_METHODS.includes(paymentMethod)) {
       return NextResponse.json({ message: 'Unsupported payment method.' }, { status: 400 });
+    }
+    if (!isFreeOrder && paymentMethod === 'UPI' && !(await isManualUpiOn())) {
+      return NextResponse.json({ message: 'Manual UPI is turned off. Please choose another way to pay.' }, { status: 400 });
     }
 
     const refId = isFreeOrder ? `free_${randomBytes(6).toString('hex')}` : String(paymentIntentId ?? '').trim();
