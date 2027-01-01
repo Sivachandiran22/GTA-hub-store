@@ -102,7 +102,7 @@ export default function CustomOrdersPage() {
 
   return (
     <>
-      <section className="wrap grid gap-12 pt-16 pb-16 lg:grid-cols-12 lg:gap-6 lg:pt-24" data-enter>
+      <section className="wrap grid gap-12 pt-16 pb-16 grid-cols-1 lg:grid-cols-12 lg:gap-6 lg:pt-24" data-enter>
         <div className="lg:col-span-6">
           <h1 className="display t-h1 text-ink">Custom mods and 3D models, built to your brief</h1>
           <p className="t-lead mt-6 measure text-muted">

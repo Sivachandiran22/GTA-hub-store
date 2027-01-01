@@ -66,7 +66,7 @@ export default function GoogleSignIn({ text = 'continue_with', redirectTo = '/da
         });
         window.google.accounts.id.renderButton(ref.current, {
           type: 'standard',
-          theme: 'filled_black',
+          theme: 'outline',
           size: 'large',
           shape: 'pill',
           text,

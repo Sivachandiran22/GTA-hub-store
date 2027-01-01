@@ -207,7 +207,7 @@ export default function ProductView({
         <Link href={`/shop?category=${product.category?.slug}`} className="hover:text-ink">{product.category?.name}</Link>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
+      <div className="grid gap-10 grid-cols-1 lg:grid-cols-12 lg:gap-6">
         {/* the screenshot, the gallery and the 3D view */}
         <div className="lg:col-span-7">
           <div className="photo relative aspect-video rounded-2xl">
@@ -293,7 +293,7 @@ export default function ProductView({
             <h1 className="display text-ink" style={{ fontSize: 'clamp(24px, 1vw + 18px, 34px)' }}>{product.title}</h1>
             <p className="mt-3 text-[17px] text-ink">By {madeBy}</p>
             <p className="mt-1 text-muted">
-              {product.rating.toFixed(1)} out of 5 · {product.reviews.length} {product.reviews.length === 1 ? 'review' : 'reviews'} · {product.downloadsCount} downloads
+              {product.rating.toFixed(1)} out of 5 · {product.reviews.length} {product.reviews.length === 1 ? 'review' : 'reviews'} · {product.downloadsCount} {product.downloadsCount === 1 ? 'download' : 'downloads'}
             </p>
 
             <p className="mt-5 display text-ink" style={{ fontSize: 30 }}>
@@ -309,7 +309,6 @@ export default function ProductView({
 
             <ul className="mt-5 space-y-2.5 rounded-2xl border border-line bg-surface p-5 text-[15px] text-ink">
               {[
-                ...(game?.gtaCompat ? [`Works on: ${worksOnOf(product).label}`] : []),
                 product.isFree ? 'Free to download from your account' : 'Download links appear as soon as the payment clears',
                 'Make a new download link any time from your account',
                 ...(product.isFree ? [] : ['Secure payment by Razorpay or PayPal']),
@@ -339,7 +338,7 @@ export default function ProductView({
       </div>
 
       {/* details, reviews and related */}
-      <div className="mt-16 grid gap-16 lg:grid-cols-12 lg:gap-6">
+      <div className="mt-16 grid gap-16 grid-cols-1 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-7">
           <div role="tablist" className="flex gap-6 overflow-x-auto border-t border-line">
             {tabs.map((t) => (

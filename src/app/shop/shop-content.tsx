@@ -179,7 +179,7 @@ export default function ShopContent() {
       <button type="button" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="btn btn--dark px-5">
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {filtersOpen ? 'Hide filters' : 'Filter'}
       </button>
-      <nav aria-label="Games" className="flex min-w-0 max-w-full gap-2 overflow-x-auto whitespace-nowrap">
+      <nav aria-label="Games" className="flex min-w-0 max-w-full gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
         {[
           { id: 'all', label: 'All', href: '/shop', comingSoon: false },
           ...GAMES.map((g) => ({ id: g.id, label: g.label, href: `/shop?game=${g.id}`, comingSoon: !!g.comingSoon })),
@@ -199,7 +199,7 @@ export default function ShopContent() {
       </nav>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-6">
+      <div className="grid gap-8 grid-cols-1 lg:grid-cols-12 lg:gap-6">
         <aside id="shop-filters" hidden={!filtersOpen} className="store-box space-y-8 self-start p-5 lg:col-span-3" aria-label="Filters">
           <form onSubmit={handleSearchSubmit} className="relative" role="search">
             <Search className="pointer-events-none absolute left-4 top-3 h-5 w-5 text-muted" aria-hidden="true" />

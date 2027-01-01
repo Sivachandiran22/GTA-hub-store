@@ -118,7 +118,7 @@ export default async function HomePage() {
   // the sale panel: real sale prices only, and it disappears when nothing is on sale
   const onSale = priced
     .filter((p) => !p.isFree && p.salePrice !== null && p.price > 0 && p.salePrice < p.price)
-    .map((p) => ({ ...p, off: Math.floor((1 - (p.salePrice as number) / p.price) * 100) }))
+    .map((p) => ({ ...p, off: Math.round((1 - (p.salePrice as number) / p.price) * 100) }))
     .sort((a, b) => b.off - a.off);
   const best = onSale[0];
 
@@ -267,7 +267,7 @@ export default async function HomePage() {
       {/* 6. Follow */}
       <section aria-labelledby="follow" className="wrap store-head mt-16">
         <h2 id="follow" className="display t-h3 text-ink">Follow Buffy Mods</h2>
-        <p className="mt-2 text-muted">New mods are shown on YouTube first</p>
+        <p className="mt-2 text-muted">Watch our mods in the game on YouTube</p>
         <div className="mt-5 flex justify-center gap-4">
           <a href={BRAND.youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="Buffy Mods on YouTube" className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#ff0033] text-white transition-transform hover:-translate-y-0.5"><YoutubeIcon className="h-6 w-6" plain /></a>
           <a href={`mailto:${BRAND.supportEmail}`} aria-label="Email Buffy Mods" className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0f172a] text-white transition-transform hover:-translate-y-0.5"><Mail className="h-5 w-5" /></a>

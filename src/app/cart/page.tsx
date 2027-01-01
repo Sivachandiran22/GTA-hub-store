@@ -38,7 +38,7 @@ export default function CartPage() {
       <h1 className="display t-h2 text-ink">Your cart</h1>
       <p className="mt-3 text-muted">{cart.length} {cart.length === 1 ? 'item' : 'items'}. Files are in your account as soon as the payment clears.</p>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-6">
+      <div className="mt-10 grid gap-10 grid-cols-1 lg:grid-cols-12 lg:gap-6">
         <ul className="divide-y divide-line border-y border-line lg:col-span-7">
           {cart.map((item) => {
             const free = item.product.isFree || item.product.price === 0;
