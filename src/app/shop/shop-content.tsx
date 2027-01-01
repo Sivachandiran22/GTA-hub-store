@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ProductCard from '@/components/product-card';
 import { GAMES, ENGINES, ASSET_SEGMENT, gameById } from '@/lib/catalog';
-import { Search } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 
 interface CategoryWithCount {
   id: string;
@@ -50,6 +50,7 @@ export default function ShopContent() {
   const [products, setProducts] = useState<ProductType[]>([]);
   const [categories, setCategories] = useState<CategoryWithCount[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Local filter form states
   const [searchInput, setSearchInput] = useState(activeSearch);
@@ -129,10 +130,10 @@ export default function ShopContent() {
   };
 
   const field =
-    'h-11 w-full rounded-full bg-surface px-4 text-[16px] text-ink placeholder:text-muted border border-line focus:border-ink/40 focus:outline-none';
+    'h-11 w-full rounded-lg bg-ground px-4 text-[16px] text-ink placeholder:text-muted border border-line focus:border-ink/40 focus:outline-none';
   const option = (active: boolean) =>
     `flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[16px] transition-colors ${
-      active ? 'bg-white/[0.08] text-ink' : 'text-muted hover:text-ink'
+      active ? 'bg-raised text-ink' : 'text-muted hover:text-ink'
     }`;
   const heading = activeSearch
     ? `Results for “${activeSearch}”`
@@ -140,23 +141,29 @@ export default function ShopContent() {
       ? `${activeGameInfo.label}${activeGame === ASSET_SEGMENT ? '' : ' mods'}`
       : activeType === 'free'
         ? 'Free downloads'
-        : 'The shop';
+        : activeCategory !== 'all'
+          ? categories.find((c) => c.slug === activeCategory)?.name ?? 'Mods'
+          : 'All mods';
 
   return (
-    <div className="wrap pt-12 pb-24 lg:pt-16">
-      <div className="flex flex-col gap-6 border-b border-line pb-8 md:flex-row md:items-end md:justify-between">
+    <div className="wrap pt-8 pb-20">
+      <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="display t-h1 text-ink">{heading}</h1>
-          <p className="mt-3 text-muted">
+          <nav aria-label="Breadcrumb" className="mt-2 text-[15px] text-muted">
+            <Link href="/" className="hover:text-accent">Home</Link><span className="mx-2">/</span><span className="text-ink">{heading}</span>
+          </nav>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p className="text-[15px] text-muted" role="status">
             {loading ? 'Loading the catalogue' : `${products.length} ${products.length === 1 ? 'item' : 'items'}`}
           </p>
-        </div>
         <label className="flex items-center gap-3 text-muted">
           <span className="text-[15px]">Sort by</span>
           <select
             value={activeSort}
             onChange={(e) => updateQueries({ sort: e.target.value })}
-            className="h-11 rounded-full border border-line bg-surface px-4 text-[16px] text-ink focus:outline-none"
+            className="h-11 rounded-lg border border-line bg-ground px-3 text-[16px] text-ink focus:outline-none"
           >
             <option value="newest">Newest</option>
             <option value="popular">Most downloaded</option>
@@ -165,9 +172,14 @@ export default function ShopContent() {
             <option value="price-desc">Price, high to low</option>
           </select>
         </label>
+        </div>
       </div>
 
-      <nav aria-label="Games" className="flex gap-2 overflow-x-auto py-6 whitespace-nowrap">
+      <div className="flex flex-wrap items-center gap-3 py-6">
+      <button type="button" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="btn btn--dark px-5">
+        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {filtersOpen ? 'Hide filters' : 'Filter'}
+      </button>
+      <nav aria-label="Games" className="flex min-w-0 max-w-full gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
         {[
           { id: 'all', label: 'All', href: '/shop', comingSoon: false },
           ...GAMES.map((g) => ({ id: g.id, label: g.label, href: `/shop?game=${g.id}`, comingSoon: !!g.comingSoon })),
@@ -176,18 +188,19 @@ export default function ShopContent() {
             key={tab.id}
             href={tab.href}
             aria-current={activeGame === tab.id ? 'page' : undefined}
-            className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-[16px] transition-colors ${
-              activeGame === tab.id ? 'bg-ink text-ground' : 'bg-surface text-muted hover:text-ink'
+            className={`inline-flex h-11 items-center gap-2 rounded-lg px-4 text-[15px] transition-colors ${
+              activeGame === tab.id ? 'bg-accent text-on-accent' : 'bg-raised text-ink hover:text-accent'
             }`}
           >
             {tab.label}
-            {tab.comingSoon && <span className={activeGame === tab.id ? 'text-ground/60' : 'text-muted'}>· soon</span>}
+            {tab.comingSoon && <span className={activeGame === tab.id ? 'text-on-accent' : 'text-muted'}>· soon</span>}
           </Link>
         ))}
       </nav>
+      </div>
 
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
-        <aside className="space-y-10 lg:col-span-3" aria-label="Filters">
+      <div className="grid gap-8 grid-cols-1 lg:grid-cols-12 lg:gap-6">
+        <aside id="shop-filters" hidden={!filtersOpen} className="store-box space-y-8 self-start p-5 lg:col-span-3" aria-label="Filters">
           <form onSubmit={handleSearchSubmit} className="relative" role="search">
             <Search className="pointer-events-none absolute left-4 top-3 h-5 w-5 text-muted" aria-hidden="true" />
             <input
@@ -255,7 +268,7 @@ export default function ShopContent() {
           <button onClick={resetFilters} className="link text-[16px]">Clear all filters</button>
         </aside>
 
-        <div className="lg:col-span-9">
+        <div className={filtersOpen ? 'lg:col-span-9' : 'lg:col-span-12'}>
           {activeGameInfo?.comingSoon && products.length === 0 && !loading ? (
             <div className="rounded-2xl bg-surface px-8 py-20">
               <h2 className="display t-h2 text-ink">{activeGameInfo.label} mods are on the way</h2>
@@ -265,8 +278,8 @@ export default function ShopContent() {
               <Link href="/custom-orders" className="btn btn--secondary mt-8">Order a custom build</Link>
             </div>
           ) : loading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-              {[...Array(6)].map((_, i) => (
+            <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${filtersOpen ? 'md:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'}`} aria-hidden="true">
+              {[...Array(8)].map((_, i) => (
                 <div key={i}>
                   <div className="aspect-square rounded-xl bg-surface" />
                   <div className="mt-4 h-5 w-3/4 rounded bg-surface" />
@@ -275,7 +288,7 @@ export default function ShopContent() {
               ))}
             </div>
           ) : products.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${filtersOpen ? 'md:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'}`}>
               {products.map((p) => (
                 <ProductCard key={p.id} product={p as any} />
               ))}

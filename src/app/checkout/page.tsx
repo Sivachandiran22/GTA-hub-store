@@ -306,7 +306,7 @@ export default function CheckoutPage() {
       <h1 className="display t-h2 mt-4 text-ink">Checkout</h1>
       <p className="mt-3 text-muted">Your files unlock in your account once the payment clears.</p>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-6">
+      <div className="mt-10 grid gap-10 grid-cols-1 lg:grid-cols-12 lg:gap-6">
         <form id="checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-10 lg:col-span-7">
           <fieldset>
             <legend className="display t-h3 text-ink">Your details</legend>

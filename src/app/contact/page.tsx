@@ -45,7 +45,7 @@ export default function ContactPage() {
 
   return (
     <div className="wrap py-16 lg:py-24">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
+      <div className="grid gap-12 grid-cols-1 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">
           <h1 className="display t-h1 text-ink">Contact {BRAND.name}</h1>
           <p className="t-lead mt-6 text-muted">Install help, a file that will not run, a payment question or a custom build. We reply within a day.</p>

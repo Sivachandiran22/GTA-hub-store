@@ -298,7 +298,7 @@ export default function UserDashboard() {
       )}
 
       {activeTab === 'support' && (
-        <section className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-6" aria-label="Support">
+        <section className="mt-8 grid gap-10 grid-cols-1 lg:grid-cols-12 lg:gap-6" aria-label="Support">
           <form onSubmit={handleTicketSubmit} className="space-y-5 lg:col-span-7">
             <h2 className="display t-h3 text-ink">Ask us something</h2>
             <label className="block">
