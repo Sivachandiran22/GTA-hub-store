@@ -200,7 +200,9 @@ export default function ProductView({
       )}
 
       <nav aria-label="Breadcrumb" className="mb-8 text-[15px] text-muted">
-        <Link href="/shop" className="hover:text-ink">Shop</Link>
+        <Link href="/" className="hover:text-accent">Home</Link>
+        <span className="mx-2">/</span>
+        <Link href="/shop" className="hover:text-accent">All mods</Link>
         <span className="mx-2">/</span>
         <Link href={`/shop?category=${product.category?.slug}`} className="hover:text-ink">{product.category?.name}</Link>
       </nav>
@@ -288,13 +290,13 @@ export default function ProductView({
         {/* the name, the price and the buy buttons */}
         <div className="lg:col-span-5 lg:col-start-8">
           <div className="lg:sticky lg:top-[calc(var(--nav)+32px)]">
-            <h1 className="display text-ink" style={{ fontSize: 'clamp(32px, 2.4vw + 14px, 48px)' }}>{product.title}</h1>
+            <h1 className="display text-ink" style={{ fontSize: 'clamp(24px, 1vw + 18px, 34px)' }}>{product.title}</h1>
             <p className="mt-3 text-[17px] text-ink">By {madeBy}</p>
             <p className="mt-1 text-muted">
               {product.rating.toFixed(1)} out of 5 · {product.reviews.length} {product.reviews.length === 1 ? 'review' : 'reviews'} · {product.downloadsCount} downloads
             </p>
 
-            <p className="mt-8 display text-ink" style={{ fontSize: 36 }}>
+            <p className="mt-5 display text-ink" style={{ fontSize: 30 }}>
               {product.isFree ? 'Free' : onSale ? (
                 <>
                   <span className="text-accent"><FormattedPrice price={product.salePrice as number} inr={product.salePriceInr} /></span>{' '}
@@ -305,15 +307,26 @@ export default function ProductView({
               )}
             </p>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <button onClick={handleBuyNow} className="btn btn--primary">{product.isFree ? 'Get it free' : 'Buy now'}</button>
-              <button onClick={() => addToCart(product)} disabled={alreadyInCart} className="btn btn--secondary">
+            <ul className="mt-5 space-y-2.5 rounded-2xl border border-line bg-surface p-5 text-[15px] text-ink">
+              {[
+                ...(game?.gtaCompat ? [`Works on: ${worksOnOf(product).label}`] : []),
+                product.isFree ? 'Free to download from your account' : 'Download links appear as soon as the payment clears',
+                'Make a new download link any time from your account',
+                ...(product.isFree ? [] : ['Secure payment by Razorpay or PayPal']),
+              ].map((t) => (
+                <li key={t} className="flex gap-3"><Check className="mt-1 h-4 w-4 flex-none text-emerald-700" aria-hidden="true" />{t}</li>
+              ))}
+              {!product.isFree && <li className="border-t border-dashed border-line pt-3 text-muted">This is a digital product, so a completed sale is final. If it will not run, we help you fix it.</li>}
+            </ul>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <button onClick={() => addToCart(product)} disabled={alreadyInCart} className="btn btn--dark">
                 {alreadyInCart ? <><Check className="h-4 w-4" /> In your cart</> : 'Add to cart'}
               </button>
+              <button onClick={handleBuyNow} className="btn btn--primary">{product.isFree ? 'Get it free' : 'Buy now'}</button>
             </div>
-            <p className="mt-4 text-[15px] text-muted">Download links appear in your account as soon as the payment clears.</p>
 
-            <dl className="mt-10 border-t border-line">
+            <dl className="mt-7 border-t border-line">
               {specs.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 border-b border-line py-3.5">
                   <dt className="text-muted">{k}</dt>
@@ -326,17 +339,17 @@ export default function ProductView({
       </div>
 
       {/* details, reviews and related */}
-      <div className="mt-24 grid gap-16 lg:grid-cols-12 lg:gap-6">
+      <div className="mt-16 grid gap-16 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-7">
-          <div role="tablist" className="flex gap-2 overflow-x-auto">
+          <div role="tablist" className="flex gap-6 overflow-x-auto border-t border-line">
             {tabs.map((t) => (
               <button
                 key={t.id}
                 role="tab"
                 aria-selected={activeTab === t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`h-11 rounded-full px-5 text-[16px] whitespace-nowrap transition-colors ${
-                  activeTab === t.id ? 'bg-ink text-ground' : 'bg-surface text-muted hover:text-ink'
+                className={`h-12 flex-none border-t-[3px] text-[15px] whitespace-nowrap transition-colors ${
+                  activeTab === t.id ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'
                 }`}
               >
                 {t.label}

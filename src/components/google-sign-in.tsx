@@ -81,7 +81,7 @@ export default function GoogleSignIn({ text = 'continue_with', redirectTo = '/da
   if (!CLIENT_ID) return null;
   return (
     <div>
-      {/* color-scheme: light stops the browser painting a white box behind Google's iframe on this dark page */}
+      {/* color-scheme: light stops the browser painting a white box behind Google's iframe */}
       <div ref={ref} className="flex min-h-[44px] w-full justify-center" style={{ colorScheme: 'light' }} />
       {error && <p className="mt-3 text-center text-accent" role="alert">{error}</p>}
       <div className="my-8 flex items-center gap-4 text-[15px] text-muted" aria-hidden="true">

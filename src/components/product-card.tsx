@@ -14,10 +14,12 @@ interface ProductCardProps {
     isTrending?: boolean;
     isFree: boolean;
   };
+  /** Set for the tiles on the first screen, so their pictures load at once. */
+  eager?: boolean;
 }
 
-/** A framed tile: square picture with a badge, the category, the name, the prices and an add button. */
-export default function ProductCard({ product }: ProductCardProps) {
+/** A raised tile: square picture with a corner badge, the category, the name, the prices and an add button. */
+export default function ProductCard({ product, eager }: ProductCardProps) {
   const { addToCart, isInCart } = useCart();
   const inCart = isInCart(product.id);
   // the animation is only fetched once the pointer is over the tile, so the shop stays fast
@@ -30,18 +32,18 @@ export default function ProductCard({ product }: ProductCardProps) {
     onSale && product.price > 0 ? Math.round((1 - (product.salePrice as number) / product.price) * 100) : 0;
 
   const badge = product.isFree
-    ? { text: 'Free', cls: 'bg-emerald-600 text-white' }
+    ? { text: 'Free', cls: 'bg-emerald-700' }
     : product.isFeatured
-      ? { text: 'Featured', cls: 'bg-accent text-white' }
+      ? { text: 'Featured', cls: 'bg-accent' }
       : product.isTrending
-        ? { text: 'Trending', cls: 'bg-amber-500 text-black' }
+        ? { text: 'Trending', cls: 'bg-[#6d28a8]' }
         : percentOff > 0
-          ? { text: `${percentOff}% off`, cls: 'bg-ink text-ground' }
+          ? { text: `${percentOff}% off`, cls: 'bg-[#0f172a]' }
           : null;
 
   return (
     <article
-      className="card-link group flex h-full flex-col rounded-2xl border border-line bg-surface p-3 transition-colors hover:border-accent focus-within:border-accent"
+      className="tile group"
       onMouseEnter={start}
       onMouseLeave={stop}
       onFocus={start}
@@ -49,13 +51,13 @@ export default function ProductCard({ product }: ProductCardProps) {
     >
       <Link
         href={`/product/${product.slug}`}
-        className="photo relative block aspect-square rounded-xl"
+        className="photo relative block aspect-square"
         aria-label={product.title}
       >
         <img
           src={product.thumbnailUrl}
           alt=""
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
           onError={(e) => {
             (e.target as HTMLImageElement).style.visibility = 'hidden';
           }}
@@ -75,29 +77,25 @@ export default function ProductCard({ product }: ProductCardProps) {
           View mod
         </span>
         {badge && (
-          <span
-            className={`absolute bottom-2 right-2 rounded-md px-2.5 py-1 text-[12px] font-bold uppercase tracking-wide ${badge.cls}`}
-          >
-            {badge.text}
-          </span>
+          <span className={`tile-badge ${badge.cls}`}>{badge.text}</span>
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col px-1 pt-3">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-3">
+        <p className="tile-cat">
           {product.category?.name || 'Mod'}
         </p>
-        <h3 className="mt-1 text-[16px] font-semibold leading-snug text-ink line-clamp-2 transition-colors group-hover:text-accent">
+        <h3 className="mt-1 text-ink line-clamp-2 transition-colors group-hover:text-accent">
           <Link href={`/product/${product.slug}`}>{product.title}</Link>
         </h3>
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-          <p className="text-[16px] font-bold text-ink">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <p className="flex flex-wrap items-baseline gap-x-2 text-[16px] text-ink" style={{ fontWeight: 700 }}>
             {product.isFree ? (
               'Free'
             ) : onSale ? (
               <>
-                <span className="mr-2 text-[14px] font-normal text-muted line-through">
+                <span className="text-[14px] font-normal text-muted line-through">
                   <FormattedPrice price={product.price} inr={product.priceInr} />
                 </span>
                 <FormattedPrice price={product.salePrice as number} inr={product.salePriceInr} />
@@ -111,7 +109,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             disabled={inCart}
             aria-label={inCart ? `${product.title} is in your cart` : `Add ${product.title} to cart`}
             title={inCart ? 'In your cart' : 'Add to cart'}
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-white/[0.08] text-ink transition-colors hover:bg-accent hover:text-white active:scale-95 disabled:cursor-default disabled:bg-transparent disabled:text-muted"
+            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-raised text-ink transition-colors hover:bg-accent hover:text-white active:scale-95 disabled:cursor-default disabled:bg-transparent disabled:text-muted"
           >
             {inCart ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
           </button>

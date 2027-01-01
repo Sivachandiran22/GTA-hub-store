@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Lexend } from "next/font/google";
 import "./globals.css";
 import LayoutClient from "@/components/layout-client";
 import { Analytics } from "@vercel/analytics/next";
@@ -9,13 +9,15 @@ import { adsenseClient } from "@/lib/adsense";
 
 const adClient = adsenseClient();
 
-// Archivo, variable in weight and width: the display set wide at 110%, the text at 100%.
+// Archivo, variable in weight and width: used for text and the logo. Lexend sets the headings.
 const archivo = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
   display: "swap",
   variable: "--font-archivo",
 });
+
+const lexend = Lexend({ subsets: ["latin"], display: "swap", variable: "--font-lexend" });
 
 const title = `${BRAND.name}: game mods and 3D assets for players and creators`;
 
@@ -39,8 +41,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
-  colorScheme: "dark",
+  themeColor: "#a8142a",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -49,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full ${archivo.variable}`}>
+    <html lang="en" className={`h-full ${archivo.variable} ${lexend.variable}`}>
       <body className="min-h-full">
         <LayoutClient>{children}</LayoutClient>
         <Analytics />
